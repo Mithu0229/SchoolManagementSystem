@@ -1,0 +1,61 @@
+<div class="p-4 sm:p-6 lg:p-8 bg-gray-50 min-h-screen">
+  <p-toast></p-toast>
+  <div class="form-header">Plot Ledger</div>
+
+  <div class="bg-white p-4 flex flex-wrap items-center gap-3">
+    <p-select [(ngModel)]="bookingId" (onChange)="load()" [options]="bookings" optionLabel="name" optionValue="id"
+      [filter]="true" filterBy="name" [showClear]="true" placeholder="Search ERC ID or name" styleClass="w-80"></p-select>
+    <p-button label="Print" icon="pi pi-print" [disabled]="!statement" (click)="print()"></p-button>
+    <span class="text-gray-500" *ngIf="loading">Loading...</span>
+  </div>
+
+  <div class="print-area bg-white p-4 mt-3" *ngIf="statement as s">
+    <h2 class="text-lg font-semibold mb-3">Plot Ledger</h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10 mb-4 text-sm">
+      <div>
+        <div class="flex justify-between gap-4 border-b border-gray-200 py-1"><span class="text-gray-500">ERC ID</span><strong class="text-right">{{ s.booking.ercId }}</strong></div>
+        <div class="flex justify-between gap-4 border-b border-gray-200 py-1"><span class="text-gray-500">Name</span><strong class="text-right">{{ s.booking.customerName }}</strong></div>
+        <div class="flex justify-between gap-4 border-b border-gray-200 py-1"><span class="text-gray-500">Mobile</span><strong class="text-right">{{ s.booking.mobile || '-' }}</strong></div>
+        <div class="flex justify-between gap-4 border-b border-gray-200 py-1"><span class="text-gray-500">Address</span><strong class="text-right">{{ s.booking.address || '-' }}</strong></div>
+      </div>
+      <div>
+        <div class="flex justify-between gap-4 border-b border-gray-200 py-1"><span class="text-gray-500">Plot</span><strong class="text-right">{{ s.booking.plotName }}</strong></div>
+        <div class="flex justify-between gap-4 border-b border-gray-200 py-1"><span class="text-gray-500">Sale Date</span><strong class="text-right">{{ s.booking.saleDate | date: 'dd-MMM-yyyy' }}</strong></div>
+        <div class="flex justify-between gap-4 border-b border-gray-200 py-1"><span class="text-gray-500">Total Value</span><strong class="text-right">{{ s.credit.totalValue | number: '1.2-2' }}</strong></div>
+        <div class="flex justify-between gap-4 border-b border-gray-200 py-1"><span class="text-gray-500">Total Received</span><strong class="text-right">{{ s.credit.totalReceived | number: '1.2-2' }}</strong></div>
+        <div class="flex justify-between gap-4 border-b border-gray-200 py-1"><span class="text-gray-500">Balance</span><strong class="text-right">{{ s.credit.totalValue - s.credit.totalReceived | number: '1.2-2' }}</strong></div>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="sheet w-full text-sm border-collapse">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Receipt No</th>
+            <th>Mode</th>
+            <th>Remarks</th>
+            <th class="amount">Amount</th>
+            <th class="amount">Total Received</th>
+            <th class="amount">Balance</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let line of s.ledger">
+            <td>{{ line.receiptDate | date: 'dd-MMM-yyyy' }}</td>
+            <td>{{ line.receiptNo }}</td>
+            <td>{{ line.paymentMode }}</td>
+            <td>{{ line.remarks }}</td>
+            <td class="amount">{{ line.amount | number: '1.2-2' }}</td>
+            <td class="amount">{{ line.totalReceived | number: '1.2-2' }}</td>
+            <td class="amount">{{ line.balance | number: '1.2-2' }}</td>
+          </tr>
+          <tr *ngIf="!s.ledger.length">
+            <td colspan="7">No money receipts yet.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

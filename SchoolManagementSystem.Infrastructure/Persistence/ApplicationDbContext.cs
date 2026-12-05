@@ -50,6 +50,10 @@ namespace SchoolManagementSystem.Infrastructure.Persistence
         public DbSet<GradingScaleDetail> GradingScaleDetails { get; set; }
         public DbSet<ExamComponent> ExamComponents { get; set; }
         public DbSet<StudentExamMark> StudentExamMarks { get; set; }
+        public DbSet<PlotPaymentScheme> PlotPaymentSchemes { get; set; }
+        public DbSet<Plot> Plots { get; set; }
+        public DbSet<PlotBooking> PlotBookings { get; set; }
+        public DbSet<PlotCollection> PlotCollections { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

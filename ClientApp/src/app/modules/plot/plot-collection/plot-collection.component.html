@@ -1,0 +1,55 @@
+<div class="p-4 sm:p-6 lg:p-8 bg-gray-50 min-h-screen">
+  <p-toast></p-toast>
+  <p-confirmDialog [style]="{ width: '450px' }"></p-confirmDialog>
+
+  <div class="form-header">Plot Collection</div>
+  <div class="bg-white mx-auto">
+    <app-table apiUrl="/PlotCollection/get-list" [columns]="columns" [config]="config" (actionClicked)="openNew()"></app-table>
+  </div>
+
+  <p-dialog [(visible)]="dialog" [style]="{ width: '640px' }" [breakpoints]="{ '768px': '95vw' }"
+    [header]="isEdit ? 'Edit Money Receipt' : 'Add Money Receipt'" [modal]="true">
+    <form [formGroup]="form" class="py-2" (ngSubmit)="save()">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="md:col-span-2">
+          <label class="block text-sm font-medium text-gray-700 mb-1">Booking (ERC ID) <span class="text-red-500">*</span></label>
+          <p-select formControlName="plotBookingId" [options]="bookings" optionLabel="name" optionValue="id"
+            [filter]="true" filterBy="name" placeholder="Search ERC ID or name" appendTo="body" styleClass="w-full"></p-select>
+          <small class="text-red-500" *ngIf="invalid('plotBookingId')">Booking is required.</small>
+        </div>
+        <div>
+          <label for="receiptNo" class="block text-sm font-medium text-gray-700 mb-1">Receipt No <span class="text-red-500">*</span></label>
+          <input id="receiptNo" type="text" formControlName="receiptNo" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white" />
+          <small class="text-red-500" *ngIf="invalid('receiptNo')">Receipt No is required.</small>
+        </div>
+        <div>
+          <label for="receiptDate" class="block text-sm font-medium text-gray-700 mb-1">Receipt Date <span class="text-red-500">*</span></label>
+          <input id="receiptDate" type="date" formControlName="receiptDate" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white" />
+          <small class="text-red-500" *ngIf="invalid('receiptDate')">Receipt Date is required.</small>
+        </div>
+        <div>
+          <label for="amount" class="block text-sm font-medium text-gray-700 mb-1">Amount <span class="text-red-500">*</span></label>
+          <input id="amount" type="number" formControlName="amount" min="0" step="any" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white" />
+          <small class="text-red-500" *ngIf="invalid('amount')">Enter an amount above 0.</small>
+        </div>
+        <div>
+          <label for="paymentMode" class="block text-sm font-medium text-gray-700 mb-1">Payment Mode</label>
+          <select id="paymentMode" formControlName="paymentMode" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white">
+            <option *ngFor="let mode of paymentModes" [value]="mode">{{ mode }}</option>
+          </select>
+        </div>
+        <div>
+          <label for="remarks" class="block text-sm font-medium text-gray-700 mb-1">Remarks</label>
+          <input id="remarks" type="text" formControlName="remarks" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white" />
+        </div>
+      </div>
+    </form>
+
+    <ng-template pTemplate="footer">
+      <div class="flex gap-2 justify-end pt-4">
+        <p-button label="Cancel" icon="pi pi-times" styleClass="p-button-text p-button-secondary" (click)="close()"></p-button>
+        <p-button label="Save" icon="pi pi-check" [loading]="saving" (click)="save()"></p-button>
+      </div>
+    </ng-template>
+  </p-dialog>
+</div>

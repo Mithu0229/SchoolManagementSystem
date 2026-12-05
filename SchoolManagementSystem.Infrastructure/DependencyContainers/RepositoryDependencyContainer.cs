@@ -8,6 +8,7 @@ using SchoolManagementSystem.Application.School.Branches.Repositories;
 using SchoolManagementSystem.Application.School.BillMasters.Repositories;
 using SchoolManagementSystem.Application.School.FeeCollections.Repositories;
 using SchoolManagementSystem.Application.School.FeeHeads.Repositories;
+using SchoolManagementSystem.Application.School.Plots.Repositories;
 using SchoolManagementSystem.Application.School.FeeTemplates.Repositories;
 using SchoolManagementSystem.Application.School.FinancialYears.Repositories;
 using SchoolManagementSystem.Application.School.Institutes.Repositories;
@@ -40,6 +41,10 @@ public class RepositoryDependencyContainer
         services.AddScoped<IShiftRepository, ShiftRepository>();
         services.AddScoped<IStudentGroupRepository, StudentGroupRepository>();
         services.AddScoped<IFeeHeadRepository, FeeHeadRepository>();
+        services.AddScoped<IPlotPaymentSchemeRepository, PlotPaymentSchemeRepository>();
+        services.AddScoped<IPlotRepository, PlotRepository>();
+        services.AddScoped<IPlotBookingRepository, PlotBookingRepository>();
+        services.AddScoped<IPlotCollectionRepository, PlotCollectionRepository>();
         services.AddScoped<IStudentRepository, StudentRepository>();
         services.AddScoped<IAdmissionRepository, AdmissionRepository>();
         services.AddScoped<IFeeTemplateRepository, FeeTemplateRepository>();

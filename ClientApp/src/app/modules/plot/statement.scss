@@ -1,0 +1,45 @@
+.sheet {
+  th,
+  td {
+    border: 1px solid #d1d5db;
+    padding: 0.5rem 0.75rem;
+    white-space: nowrap;
+  }
+
+  th {
+    background: #f3f4f6;
+    text-align: left;
+  }
+
+  .amount {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// Print only the statement, not the sidebar, top bar or picker.
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+
+  :host ::ng-deep .print-area,
+  :host ::ng-deep .print-area * {
+    visibility: visible;
+  }
+
+  ::ng-deep body * {
+    visibility: hidden;
+  }
+
+  // absolute, not fixed: fixed content is repeated on every page instead of flowing onto the next.
+  .print-area {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    font-size: 11px;
+  }
+}

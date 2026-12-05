@@ -28,6 +28,7 @@ using SchoolManagementSystem.Application.School.BankBooks.Repositories;
 using SchoolManagementSystem.Application.School.Subjects.Repositories;
 using SchoolManagementSystem.Application.School.GradingScales.Repositories;
 using SchoolManagementSystem.Application.School.ExamMarks.Repositories;
+using SchoolManagementSystem.Application.School.Plots.Repositories;
 
 namespace SchoolManagementSystem.Application.Common;
 
@@ -36,6 +37,10 @@ public interface IUnitOfWork : IDisposable
 
     public ITenantRepository TenantRepository { get; }
     public IUserRoleRepository UserRoleRepository { get; }
+    IPlotPaymentSchemeRepository PlotPaymentSchemeRepository { get; }
+    IPlotRepository PlotRepository { get; }
+    IPlotBookingRepository PlotBookingRepository { get; }
+    IPlotCollectionRepository PlotCollectionRepository { get; }
     IDivisionRepository DivisionRepository { get; }
     IUserRepository UserRepository { get; }
     IRoleRepository RoleRepository { get; }

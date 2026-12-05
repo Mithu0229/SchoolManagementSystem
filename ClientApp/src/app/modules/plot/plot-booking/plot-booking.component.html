@@ -1,0 +1,97 @@
+<div class="p-4 sm:p-6 lg:p-8 bg-gray-50 min-h-screen">
+  <p-toast></p-toast>
+  <p-confirmDialog [style]="{ width: '450px' }"></p-confirmDialog>
+
+  <div class="form-header">Plot Booking</div>
+  <div class="bg-white mx-auto">
+    <app-table apiUrl="/PlotBooking/get-list" [columns]="columns" [config]="config" (actionClicked)="openNew()"></app-table>
+  </div>
+
+  <p-dialog [(visible)]="dialog" [style]="{ width: '760px' }" [breakpoints]="{ '768px': '95vw' }"
+    [header]="isEdit ? 'Edit Booking' : 'Add Booking'" [modal]="true">
+    <form [formGroup]="form" class="py-2" (ngSubmit)="save()">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label for="ercId" class="block text-sm font-medium text-gray-700 mb-1">ERC ID <span class="text-red-500">*</span></label>
+          <input id="ercId" type="text" formControlName="ercId" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white" />
+          <small class="text-red-500" *ngIf="invalid('ercId')">ERC ID is required.</small>
+        </div>
+        <div>
+          <label for="customerName" class="block text-sm font-medium text-gray-700 mb-1">Customer Name <span class="text-red-500">*</span></label>
+          <input id="customerName" type="text" formControlName="customerName" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white" />
+          <small class="text-red-500" *ngIf="invalid('customerName')">Customer Name is required.</small>
+        </div>
+        <div>
+          <label for="mobile" class="block text-sm font-medium text-gray-700 mb-1">Mobile</label>
+          <input id="mobile" type="text" formControlName="mobile" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white" />
+        </div>
+        <div>
+          <label for="address" class="block text-sm font-medium text-gray-700 mb-1">Address</label>
+          <input id="address" type="text" formControlName="address" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white" />
+        </div>
+        <div>
+          <label for="plotId" class="block text-sm font-medium text-gray-700 mb-1">Plot <span class="text-red-500">*</span></label>
+          <select id="plotId" formControlName="plotId" (change)="onPlotChange()" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white">
+            <option value="" disabled>Select a plot</option>
+            <option *ngFor="let plot of plots" [value]="plot.id">{{ plot.name }}</option>
+          </select>
+          <small class="text-red-500" *ngIf="invalid('plotId')">Plot is required.</small>
+        </div>
+        <div>
+          <label for="saleDate" class="block text-sm font-medium text-gray-700 mb-1">Sale Date <span class="text-red-500">*</span></label>
+          <input id="saleDate" type="date" formControlName="saleDate" (change)="onSaleDateChange()" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white" />
+          <small class="text-red-500" *ngIf="invalid('saleDate')">Sale Date is required.</small>
+        </div>
+        <div>
+          <label for="katha" class="block text-sm font-medium text-gray-700 mb-1">Katha <span class="text-red-500">*</span></label>
+          <input id="katha" type="number" formControlName="katha" min="0" step="any" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white" />
+          <small class="text-red-500" *ngIf="invalid('katha')">Enter a value above 0.</small>
+        </div>
+        <div>
+          <label for="ratePerKatha" class="block text-sm font-medium text-gray-700 mb-1">Rate per Katha <span class="text-red-500">*</span></label>
+          <input id="ratePerKatha" type="number" formControlName="ratePerKatha" min="0" step="any" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white" />
+          <small class="text-red-500" *ngIf="invalid('ratePerKatha')">Enter a value above 0.</small>
+        </div>
+        <div>
+          <label for="bookingMoneyPerKatha" class="block text-sm font-medium text-gray-700 mb-1">Booking Money per Katha <span class="text-red-500">*</span></label>
+          <input id="bookingMoneyPerKatha" type="number" formControlName="bookingMoneyPerKatha" min="0" step="any" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white" />
+          <small class="text-red-500" *ngIf="invalid('bookingMoneyPerKatha')">Enter 0 or more.</small>
+        </div>
+        <div>
+          <label for="downPaymentPercent" class="block text-sm font-medium text-gray-700 mb-1">Down Payment % <span class="text-red-500">*</span></label>
+          <input id="downPaymentPercent" type="number" formControlName="downPaymentPercent" min="0" step="any" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white" />
+          <small class="text-red-500" *ngIf="invalid('downPaymentPercent')">Enter a value from 0 to 100.</small>
+        </div>
+        <div>
+          <label for="installmentMonths" class="block text-sm font-medium text-gray-700 mb-1">Installments (months) <span class="text-red-500">*</span></label>
+          <input id="installmentMonths" type="number" formControlName="installmentMonths" min="0" step="any" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white" />
+          <small class="text-red-500" *ngIf="invalid('installmentMonths')">Enter at least 1.</small>
+        </div>
+        <div>
+          <label for="surchargePercent" class="block text-sm font-medium text-gray-700 mb-1">Surcharge % <span class="text-red-500">*</span></label>
+          <input id="surchargePercent" type="number" formControlName="surchargePercent" min="0" step="any" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white" />
+          <small class="text-red-500" *ngIf="invalid('surchargePercent')">Enter a value from 0 to 100.</small>
+        </div>
+        <div>
+          <label for="extraYears" class="block text-sm font-medium text-gray-700 mb-1">Years shown after close date <span class="text-red-500">*</span></label>
+          <input id="extraYears" type="number" formControlName="extraYears" min="0" step="any" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white" />
+          <small class="text-red-500" *ngIf="invalid('extraYears')">Enter 0 or more.</small>
+        </div>
+        <div class="md:col-span-2 text-sm text-blue-700" *ngIf="schemeNote">{{ schemeNote }}</div>
+        <div class="md:col-span-2 grid grid-cols-2 md:grid-cols-4 gap-3 rounded-lg bg-gray-100 p-3 text-sm" *ngIf="preview as p">
+          <div><div class="text-gray-500">Total Value</div><strong>{{ p.total | number: '1.0-2' }}</strong></div>
+          <div><div class="text-gray-500">Booking Money</div><strong>{{ p.booking | number: '1.0-2' }}</strong></div>
+          <div><div class="text-gray-500">Down Payment</div><strong>{{ p.downPayment | number: '1.0-2' }}</strong></div>
+          <div><div class="text-gray-500">Per Installment</div><strong>{{ p.perInstallment | number: '1.0-2' }}</strong></div>
+        </div>
+      </div>
+    </form>
+
+    <ng-template pTemplate="footer">
+      <div class="flex gap-2 justify-end pt-4">
+        <p-button label="Cancel" icon="pi pi-times" styleClass="p-button-text p-button-secondary" (click)="close()"></p-button>
+        <p-button label="Save" icon="pi pi-check" [loading]="saving" (click)="save()"></p-button>
+      </div>
+    </ng-template>
+  </p-dialog>
+</div>

@@ -32,6 +32,7 @@ using SchoolManagementSystem.Application.School.BankBooks.Repositories;
 using SchoolManagementSystem.Application.School.Subjects.Repositories;
 using SchoolManagementSystem.Application.School.GradingScales.Repositories;
 using SchoolManagementSystem.Application.School.ExamMarks.Repositories;
+using SchoolManagementSystem.Application.School.Plots.Repositories;
 
 namespace SchoolManagementSystem.Infrastructure.Common
 {
@@ -533,6 +534,22 @@ namespace SchoolManagementSystem.Infrastructure.Common
                 return _studentExamMarkRepository;
             }
         }
+        #endregion
+
+        #region Plots
+
+        private IPlotPaymentSchemeRepository? _plotPaymentSchemeRepository;
+        public IPlotPaymentSchemeRepository PlotPaymentSchemeRepository => _plotPaymentSchemeRepository ??= new PlotPaymentSchemeRepository(_context, _currentUserService);
+
+        private IPlotRepository? _plotRepository;
+        public IPlotRepository PlotRepository => _plotRepository ??= new PlotRepository(_context, _currentUserService);
+
+        private IPlotBookingRepository? _plotBookingRepository;
+        public IPlotBookingRepository PlotBookingRepository => _plotBookingRepository ??= new PlotBookingRepository(_context, _currentUserService);
+
+        private IPlotCollectionRepository? _plotCollectionRepository;
+        public IPlotCollectionRepository PlotCollectionRepository => _plotCollectionRepository ??= new PlotCollectionRepository(_context, _currentUserService);
+
         #endregion
 
         #region Students

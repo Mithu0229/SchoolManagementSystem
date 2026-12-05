@@ -58,6 +58,14 @@ export const routes: Routes = [
       ),
   },
 
+  {
+    path: 'plot',
+    loadChildren: () =>
+      import('./modules/plot/plot-routing.module').then(
+        (m) => m.PlotRoutingModule,
+      ),
+  },
+
   { path: 'user-register', component: UserRegisterComponent },
   { path: 'register-student', component: StudentApplicationComponent },
   { path: 'notfound', component: Notfound },

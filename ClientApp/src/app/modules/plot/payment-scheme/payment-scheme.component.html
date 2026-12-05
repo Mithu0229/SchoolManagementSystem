@@ -1,0 +1,67 @@
+<div class="p-4 sm:p-6 lg:p-8 bg-gray-50 min-h-screen">
+  <p-toast></p-toast>
+  <p-confirmDialog [style]="{ width: '450px' }"></p-confirmDialog>
+
+  <div class="form-header">Payment Scheme Setting</div>
+  <div class="bg-white mx-auto">
+    <app-table apiUrl="/PlotPaymentScheme/get-list" [columns]="columns" [config]="config" (actionClicked)="openNew()"></app-table>
+  </div>
+
+  <p-dialog [(visible)]="dialog" [style]="{ width: '640px' }" [breakpoints]="{ '768px': '95vw' }"
+    [header]="isEdit ? 'Edit Payment Scheme' : 'Add Payment Scheme'" [modal]="true">
+    <form [formGroup]="form" class="py-2" (ngSubmit)="save()">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label for="schemeName" class="block text-sm font-medium text-gray-700 mb-1">Scheme Name <span class="text-red-500">*</span></label>
+          <input id="schemeName" type="text" formControlName="schemeName" placeholder="e.g. 2023 booking" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white" />
+          <small class="text-red-500" *ngIf="invalid('schemeName')">Scheme Name is required.</small>
+        </div>
+        <div>
+          <label for="bookingMoneyPerKatha" class="block text-sm font-medium text-gray-700 mb-1">Booking Money per Katha <span class="text-red-500">*</span></label>
+          <input id="bookingMoneyPerKatha" type="number" formControlName="bookingMoneyPerKatha" min="0" step="any" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white" />
+          <small class="text-red-500" *ngIf="invalid('bookingMoneyPerKatha')">Enter 0 or more.</small>
+        </div>
+        <div>
+          <label for="effectiveFrom" class="block text-sm font-medium text-gray-700 mb-1">Effective From (sale date) <span class="text-red-500">*</span></label>
+          <input id="effectiveFrom" type="date" formControlName="effectiveFrom" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white" />
+          <small class="text-red-500" *ngIf="invalid('effectiveFrom')">Effective From (sale date) is required.</small>
+        </div>
+        <div>
+          <label for="effectiveTo" class="block text-sm font-medium text-gray-700 mb-1">Effective To (blank = open)</label>
+          <input id="effectiveTo" type="date" formControlName="effectiveTo" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white" />
+        </div>
+        <div>
+          <label for="downPaymentPercent" class="block text-sm font-medium text-gray-700 mb-1">Down Payment % <span class="text-red-500">*</span></label>
+          <input id="downPaymentPercent" type="number" formControlName="downPaymentPercent" min="0" step="any" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white" />
+          <small class="text-red-500" *ngIf="invalid('downPaymentPercent')">Enter a value from 0 to 100.</small>
+        </div>
+        <div>
+          <label for="installmentMonths" class="block text-sm font-medium text-gray-700 mb-1">Installments (months) <span class="text-red-500">*</span></label>
+          <input id="installmentMonths" type="number" formControlName="installmentMonths" min="0" step="any" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white" />
+          <small class="text-red-500" *ngIf="invalid('installmentMonths')">Enter at least 1.</small>
+        </div>
+        <div>
+          <label for="surchargePercent" class="block text-sm font-medium text-gray-700 mb-1">Surcharge on unpaid balance % <span class="text-red-500">*</span></label>
+          <input id="surchargePercent" type="number" formControlName="surchargePercent" min="0" step="any" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white" />
+          <small class="text-red-500" *ngIf="invalid('surchargePercent')">Enter a value from 0 to 100.</small>
+        </div>
+        <div>
+          <label for="extraYears" class="block text-sm font-medium text-gray-700 mb-1">Years shown after close date <span class="text-red-500">*</span></label>
+          <input id="extraYears" type="number" formControlName="extraYears" min="0" step="any" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white" />
+          <small class="text-red-500" *ngIf="invalid('extraYears')">Enter 0 or more.</small>
+        </div>
+        <div class="flex items-center gap-2">
+          <p-checkbox formControlName="isActive" [binary]="true" inputId="isActive"></p-checkbox>
+          <label for="isActive" class="text-sm font-medium text-gray-700 cursor-pointer">Active</label>
+        </div>
+      </div>
+    </form>
+
+    <ng-template pTemplate="footer">
+      <div class="flex gap-2 justify-end pt-4">
+        <p-button label="Cancel" icon="pi pi-times" styleClass="p-button-text p-button-secondary" (click)="close()"></p-button>
+        <p-button label="Save" icon="pi pi-check" [loading]="saving" (click)="save()"></p-button>
+      </div>
+    </ng-template>
+  </p-dialog>
+</div>

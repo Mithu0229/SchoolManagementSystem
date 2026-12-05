@@ -1,0 +1,73 @@
+<div class="p-4 sm:p-6 lg:p-8 bg-gray-50 min-h-screen">
+  <p-toast></p-toast>
+  <div class="form-header">Plot Credit Realization</div>
+
+  <div class="bg-white p-4 flex flex-wrap items-center gap-3">
+    <p-select [(ngModel)]="bookingId" (onChange)="load()" [options]="bookings" optionLabel="name" optionValue="id"
+      [filter]="true" filterBy="name" [showClear]="true" placeholder="Search ERC ID or name" styleClass="w-80"></p-select>
+    <p-button label="Print" icon="pi pi-print" [disabled]="!statement" (click)="print()"></p-button>
+    <span class="text-gray-500" *ngIf="loading">Loading...</span>
+  </div>
+
+  <div class="print-area bg-white p-4 mt-3" *ngIf="statement as s">
+    <h2 class="text-lg font-semibold mb-3">Plot Credit Realization</h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10 mb-4 text-sm">
+      <div>
+        <div class="flex justify-between gap-4 border-b border-gray-200 py-1"><span class="text-gray-500">ERC ID</span><strong class="text-right">{{ s.booking.ercId }}</strong></div>
+        <div class="flex justify-between gap-4 border-b border-gray-200 py-1"><span class="text-gray-500">Name</span><strong class="text-right">{{ s.booking.customerName }}</strong></div>
+        <div class="flex justify-between gap-4 border-b border-gray-200 py-1"><span class="text-gray-500">Plot</span><strong class="text-right">{{ s.booking.plotName }}</strong></div>
+        <div class="flex justify-between gap-4 border-b border-gray-200 py-1"><span class="text-gray-500">Katha</span><strong class="text-right">{{ s.booking.katha }}</strong></div>
+        <div class="flex justify-between gap-4 border-b border-gray-200 py-1"><span class="text-gray-500">Rate per Katha</span><strong class="text-right">{{ s.booking.ratePerKatha | number: '1.2-2' }}</strong></div>
+        <div class="flex justify-between gap-4 border-b border-gray-200 py-1"><span class="text-gray-500">Booking Money per Katha</span><strong class="text-right">{{ s.booking.bookingMoneyPerKatha | number: '1.2-2' }}</strong></div>
+        <div class="flex justify-between gap-4 border-b border-gray-200 py-1"><span class="text-gray-500">Down Payment</span><strong class="text-right">{{ s.booking.downPaymentPercent + '%' }}</strong></div>
+        <div class="flex justify-between gap-4 border-b border-gray-200 py-1"><span class="text-gray-500">Installments</span><strong class="text-right">{{ s.booking.installmentMonths + ' months' }}</strong></div>
+        <div class="flex justify-between gap-4 border-b border-gray-200 py-1"><span class="text-gray-500">Sale Date</span><strong class="text-right">{{ s.booking.saleDate | date: 'dd-MMM-yyyy' }}</strong></div>
+      </div>
+      <div>
+        <div class="flex justify-between gap-4 border-b border-gray-200 py-1"><span class="text-gray-500">Total Received</span><strong class="text-right">{{ s.credit.totalReceived | number: '1.2-2' }}</strong></div>
+        <div class="flex justify-between gap-4 border-b border-gray-200 py-1"><span class="text-gray-500">Booking Money Value</span><strong class="text-right">{{ s.credit.bookingMoneyValue | number: '1.2-2' }}</strong></div>
+        <div class="flex justify-between gap-4 border-b border-gray-200 py-1"><span class="text-gray-500">Down Payment Value</span><strong class="text-right">{{ s.credit.downPaymentValue | number: '1.2-2' }}</strong></div>
+        <div class="flex justify-between gap-4 border-b border-gray-200 py-1"><span class="text-gray-500">Total Value</span><strong class="text-right">{{ s.credit.totalValue | number: '1.2-2' }}</strong></div>
+        <div class="flex justify-between gap-4 border-b border-gray-200 py-1"><span class="text-gray-500">Per Installment</span><strong class="text-right">{{ s.credit.perInstallment | number: '1.2-2' }}</strong></div>
+        <div class="flex justify-between gap-4 border-b border-gray-200 py-1"><span class="text-gray-500">Yearly Installment</span><strong class="text-right">{{ s.credit.yearlyInstallment | number: '1.2-2' }}</strong></div>
+        <div class="flex justify-between gap-4 border-b border-gray-200 py-1"><span class="text-gray-500">Close Date</span><strong class="text-right">{{ s.credit.closeDate | date: 'dd-MMM-yyyy' }}</strong></div>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="sheet w-full text-sm border-collapse">
+        <thead>
+          <tr>
+            <th>Pay Year</th>
+            <th>Due Date</th>
+            <th class="amount">Yearly Receivable</th>
+            <th class="amount">Total Receivable</th>
+            <th class="amount">Year Received</th>
+            <th class="amount">Cum. Due</th>
+            <th class="amount">Cum. Credit (+{{ s.booking.surchargePercent }}%)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of s.credit.rows" [class.text-gray-500]="row.isProjected">
+            <td>Year {{ row.yearNo }}<span *ngIf="row.isProjected"> (projected)</span></td>
+            <td>{{ row.dueDate | date: 'dd-MMM-yyyy' }}</td>
+            <td class="amount">{{ row.yearlyReceivable | number: '1.2-2' }}</td>
+            <td class="amount">{{ row.totalReceivable | number: '1.2-2' }}</td>
+            <td class="amount">{{ row.yearReceived | number: '1.2-2' }}</td>
+            <td class="amount">{{ row.cumDue | number: '1.2-2' }}</td>
+            <td class="amount">{{ row.cumCredit | number: '1.2-2' }}</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <th colspan="4">Total</th>
+            <th class="amount">{{ s.credit.totalReceived | number: '1.2-2' }}</th>
+            <th colspan="2"></th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <p class="text-xs text-gray-500 mt-2">A negative balance means the customer has paid in advance; no surcharge is added to it.</p>
+  </div>
+</div>

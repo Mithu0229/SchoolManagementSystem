@@ -1,0 +1,52 @@
+<div class="p-4 sm:p-6 lg:p-8 bg-gray-50 min-h-screen">
+  <p-toast></p-toast>
+  <p-confirmDialog [style]="{ width: '450px' }"></p-confirmDialog>
+
+  <div class="form-header">Plot Setup</div>
+  <div class="bg-white mx-auto">
+    <app-table apiUrl="/Plot/get-list" [columns]="columns" [config]="config" (actionClicked)="openNew()"></app-table>
+  </div>
+
+  <p-dialog [(visible)]="dialog" [style]="{ width: '640px' }" [breakpoints]="{ '768px': '95vw' }"
+    [header]="isEdit ? 'Edit Plot' : 'Add Plot'" [modal]="true">
+    <form [formGroup]="form" class="py-2" (ngSubmit)="save()">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label for="projectName" class="block text-sm font-medium text-gray-700 mb-1">Project Name <span class="text-red-500">*</span></label>
+          <input id="projectName" type="text" formControlName="projectName" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white" />
+          <small class="text-red-500" *ngIf="invalid('projectName')">Project Name is required.</small>
+        </div>
+        <div>
+          <label for="blockName" class="block text-sm font-medium text-gray-700 mb-1">Block</label>
+          <input id="blockName" type="text" formControlName="blockName" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white" />
+        </div>
+        <div>
+          <label for="plotNo" class="block text-sm font-medium text-gray-700 mb-1">Plot No <span class="text-red-500">*</span></label>
+          <input id="plotNo" type="text" formControlName="plotNo" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white" />
+          <small class="text-red-500" *ngIf="invalid('plotNo')">Plot No is required.</small>
+        </div>
+        <div>
+          <label for="katha" class="block text-sm font-medium text-gray-700 mb-1">Katha <span class="text-red-500">*</span></label>
+          <input id="katha" type="number" formControlName="katha" min="0" step="any" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white" />
+          <small class="text-red-500" *ngIf="invalid('katha')">Enter a value above 0.</small>
+        </div>
+        <div>
+          <label for="ratePerKatha" class="block text-sm font-medium text-gray-700 mb-1">Rate per Katha <span class="text-red-500">*</span></label>
+          <input id="ratePerKatha" type="number" formControlName="ratePerKatha" min="0" step="any" class="w-full p-3 rounded-lg border border-gray-300 shadow-sm bg-white" />
+          <small class="text-red-500" *ngIf="invalid('ratePerKatha')">Enter a value above 0.</small>
+        </div>
+        <div class="flex items-center gap-2">
+          <p-checkbox formControlName="isActive" [binary]="true" inputId="isActive"></p-checkbox>
+          <label for="isActive" class="text-sm font-medium text-gray-700 cursor-pointer">Active</label>
+        </div>
+      </div>
+    </form>
+
+    <ng-template pTemplate="footer">
+      <div class="flex gap-2 justify-end pt-4">
+        <p-button label="Cancel" icon="pi pi-times" styleClass="p-button-text p-button-secondary" (click)="close()"></p-button>
+        <p-button label="Save" icon="pi pi-check" [loading]="saving" (click)="save()"></p-button>
+      </div>
+    </ng-template>
+  </p-dialog>
+</div>
