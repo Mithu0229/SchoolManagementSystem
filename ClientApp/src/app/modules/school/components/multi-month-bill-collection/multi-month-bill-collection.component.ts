@@ -252,13 +252,20 @@ export class MultiMonthBillCollectionComponent implements OnInit {
           this.messageService.add({
             severity: 'error',
             summary: 'Error',
-            detail: res.errors?.join(', ') || 'Failed to collect bills.',
+            detail:
+              res.notificationMessage ||
+              res.errors?.join(', ') ||
+              'Failed to collect bills.',
           });
         }
       },
       error: () => {
         this.isSubmitting = false;
-        //this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to collect bills.' });
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'The payment was not saved. Please try again.',
+        });
       },
     });
   }

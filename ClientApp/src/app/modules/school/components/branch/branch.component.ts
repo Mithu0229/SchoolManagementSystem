@@ -15,6 +15,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { EMPTY_GUID } from '../../../../core/constents';
 import { environment } from '../../../../../environments/environment';
+import { apiFailed } from '../../../../core/utils/api-failed';
 
 @Component({
   selector: 'app-branch',
@@ -155,7 +156,8 @@ export class BranchComponent implements OnInit {
       accept: () => {
         if (branch.id) {
           this.branchService.deleteBranch(branch.id).subscribe({
-            next: () => {
+            next: (res: any) => {
+              if (apiFailed(res, this.messageService, 'The record was not deleted.')) return;
               this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Branch Deleted', life: 3000 });
               this.tableComponent.loadData();
             },
@@ -227,7 +229,8 @@ export class BranchComponent implements OnInit {
 
     if (this.isEditMode) {
       this.branchService.updateBranch(formData).subscribe({
-        next: (res) => {
+        next: (res: any) => {
+          if (apiFailed(res, this.messageService)) return;
           this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Branch Updated', life: 3000 });
           this.tableComponent.loadData();
           this.hideDialog();
@@ -238,7 +241,8 @@ export class BranchComponent implements OnInit {
       });
     } else {
       this.branchService.createBranch(formData).subscribe({
-        next: (res) => {
+        next: (res: any) => {
+          if (apiFailed(res, this.messageService)) return;
           this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Branch Created', life: 3000 });
           this.tableComponent.loadData();
           this.hideDialog();

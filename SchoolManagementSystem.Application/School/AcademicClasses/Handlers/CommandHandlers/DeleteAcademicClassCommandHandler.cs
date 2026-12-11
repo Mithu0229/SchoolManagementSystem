@@ -25,7 +25,8 @@ public class DeleteAcademicClassCommandHandler : IHttpRequestHandler<DeleteAcade
                 return Result.Fail<string>(StatusCodes.Status404NotFound);
             }
 
-            await _unitOfWork.AcademicClassRepository.InstantDeleteWithDeactivate(entity);
+            if (!await _unitOfWork.AcademicClassRepository.InstantDeleteWithDeactivate(entity))
+                return Result.Fail<string>(StatusCodes.Status500InternalServerError, "The record could not be deleted.");
             return Result.Success("Succefully deleted");
         }
         catch (Exception ex)

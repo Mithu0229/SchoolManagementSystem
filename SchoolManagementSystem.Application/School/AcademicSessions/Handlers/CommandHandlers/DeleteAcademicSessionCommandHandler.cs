@@ -25,7 +25,8 @@ public class DeleteAcademicSessionCommandHandler : IHttpRequestHandler<DeleteAca
                 return Result.Fail<string>(StatusCodes.Status404NotFound);
             }
 
-            await _unitOfWork.AcademicSessionRepository.InstantDeleteWithDeactivate(entity);
+            if (!await _unitOfWork.AcademicSessionRepository.InstantDeleteWithDeactivate(entity))
+                return Result.Fail<string>(StatusCodes.Status500InternalServerError, "The record could not be deleted.");
             return Result.Success("Succefully deleted");
         }
         catch (Exception ex)

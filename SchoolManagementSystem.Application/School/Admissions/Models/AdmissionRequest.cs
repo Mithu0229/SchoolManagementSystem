@@ -17,4 +17,13 @@ public class AdmissionRequest
     public bool IsPassed { get; set; }
     public bool IsCancelled { get; set; }
     public bool IsActive { get; set; }
+
+    // The form sends an all-zero id for a dropdown left unselected; stored as is it breaks the foreign key.
+    public void ClearUnselectedIds()
+    {
+        if (SectionId == Guid.Empty) SectionId = null;
+        if (ShiftId == Guid.Empty) ShiftId = null;
+        if (GroupId == Guid.Empty) GroupId = null;
+        if (TeacherId == Guid.Empty) TeacherId = null;
+    }
 }

@@ -303,14 +303,15 @@ export class StudentApplicationComponent extends FormBase implements OnInit {
 
       this.studentService.createStudent(formData).subscribe({
         next: (res) => {
-          this.router.navigateByUrl('/login');
           if (res.isSuccess) {
+            // Leave the form only when saved, so nothing typed is lost on failure.
+            this.router.navigateByUrl('/login');
             this.toastService.success(
-              'You account has been created successfully.',
+              'Your application was submitted. Student Code: ' + res.data?.stdCID,
             );
             // this.resetForm();
           } else {
-            let errorMessage = 'Failed to create user. Please try again later.';
+            let errorMessage = 'Registration was not saved. Please try again later.';
             if (res.notificationMessage && res.notificationMessage !== '') {
               errorMessage = res.notificationMessage;
             } else if (res.errors?.[0]) {
@@ -321,7 +322,7 @@ export class StudentApplicationComponent extends FormBase implements OnInit {
         },
         error: () => {
           this.toastService.error(
-            'Failed to create sitemap. Please try again later.',
+            'Registration was not saved. Please try again later.',
           );
         },
       });

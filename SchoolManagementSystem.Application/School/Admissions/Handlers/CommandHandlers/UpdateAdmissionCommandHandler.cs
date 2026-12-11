@@ -14,6 +14,7 @@ public class UpdateAdmissionCommandHandler : IHttpRequestHandler<UpdateAdmission
         {
             if (request is null || request.Admission.Id == Guid.Empty) return Result.Fail<AdmissionResponse>(StatusCodes.Status406NotAcceptable);
             request.Admission.RollNo = request.Admission.RollNo.Trim();
+            request.Admission.ClearUnselectedIds();
             var entity = await _unitOfWork.AdmissionRepository.GetSingleNoneDeletedAsync(x => x.Id == request.Admission.Id);
             if (entity is null) return Result.Fail<AdmissionResponse>(StatusCodes.Status404NotFound);
             var duplicate = await _unitOfWork.AdmissionRepository.GetAllNoneDeleted()

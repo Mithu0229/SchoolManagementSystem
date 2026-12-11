@@ -69,7 +69,7 @@ public class MultiMonthBillCollectionCommandHandler : IHttpRequestHandler<MultiM
                 decimal remainingCollection = req.CollectionAmount;
                 int paidBillsCount = 0;
                 DateTime now = DateTime.Now;
-                string voucherNo = req.VoucherNo ?? $"V-{now:yyyyMMddHHmmss}";
+                string voucherNo = string.IsNullOrWhiteSpace(req.VoucherNo) ? $"V-{now:yyyyMMddHHmmss}" : req.VoucherNo;
                 // 3. Distribute collection across bills (FIFO)
                 foreach (var bill in bills)
                 {
@@ -186,7 +186,9 @@ public class MultiMonthBillCollectionCommandHandler : IHttpRequestHandler<MultiM
                     }
                 }
 
-                //await _unitOfWork.CommitAsync(cancellationToken);
+                // Save the payment before the SMS: a failing SMS must never discard the money collected.
+                await _unitOfWork.CommitAsync(cancellationToken);
+                var smsSent = false;
                 var Returnbills = await _unitOfWork.BillMasterRepository.GetAllNoneDeleted(false, true)
                   .Include(x => x.Admission)
                   .ThenInclude(x => x.Student)
@@ -217,7 +219,7 @@ public class MultiMonthBillCollectionCommandHandler : IHttpRequestHandler<MultiM
                     var content = new System.Net.Http.StringContent(System.Text.Json.JsonSerializer.Serialize(smsPayload), System.Text.Encoding.UTF8, "application/json");
                     // Note: Ensure the endpoint path (e.g. /api/v1/send or /smsapi) matches what Songbird Telecom expects
                     var response = await httpClient.PostAsync("http://sms.songbirdtelecom.com:8746/sendtext", content);
-
+                    smsSent = response.IsSuccessStatusCode;
 
                     // sms history
                     var smsHistory = new SMSHistory
@@ -254,7 +256,7 @@ public class MultiMonthBillCollectionCommandHandler : IHttpRequestHandler<MultiM
 
                 };
 
-                return Result.Success(res, $"Successfully paid bills.");
+                return Result.Success(res, smsSent ? "Successfully paid bills." : "Successfully paid bills, but the SMS could not be sent.");
 
             }
             else

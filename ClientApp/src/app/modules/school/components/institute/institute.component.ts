@@ -13,6 +13,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { EMPTY_GUID } from '../../../../core/constents';
 import { environment } from '../../../../../environments/environment';
+import { apiFailed } from '../../../../core/utils/api-failed';
 
 @Component({
   selector: 'app-institute',
@@ -137,7 +138,8 @@ export class InstituteComponent implements OnInit {
       accept: () => {
         if (institute.id) {
           this.instituteService.deleteInstitute(institute.id).subscribe({
-            next: () => {
+            next: (res: any) => {
+              if (apiFailed(res, this.messageService, 'The record was not deleted.')) return;
               this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Institute Deleted', life: 3000 });
               this.tableComponent.loadData();
             },
@@ -208,7 +210,8 @@ export class InstituteComponent implements OnInit {
 
     if (this.isEditMode) {
       this.instituteService.updateInstitute(formData).subscribe({
-        next: (res) => {
+        next: (res: any) => {
+          if (apiFailed(res, this.messageService)) return;
           this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Institute Updated', life: 3000 });
           this.tableComponent.loadData();
           this.hideDialog();
@@ -219,7 +222,8 @@ export class InstituteComponent implements OnInit {
       });
     } else {
       this.instituteService.createInstitute(formData).subscribe({
-        next: (res) => {
+        next: (res: any) => {
+          if (apiFailed(res, this.messageService)) return;
           this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Institute Created', life: 3000 });
           this.tableComponent.loadData();
           this.hideDialog();

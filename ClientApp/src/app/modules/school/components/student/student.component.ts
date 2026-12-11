@@ -14,6 +14,7 @@ import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { EMPTY_GUID } from '../../../../core/constents';
+import { apiFailed } from '../../../../core/utils/api-failed';
 
 @Component({
   selector: 'app-student',
@@ -165,7 +166,8 @@ export class StudentComponent implements OnInit {
       accept: () => {
         if (student.id) {
           this.studentService.deleteStudent(student.id).subscribe({
-            next: () => {
+            next: (res: any) => {
+              if (apiFailed(res, this.messageService, 'The record was not deleted.')) return;
               this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Student Deleted', life: 3000 });
               this.tableComponent.loadData();
             },
@@ -198,7 +200,8 @@ export class StudentComponent implements OnInit {
 
     if (this.isEditMode) {
       this.studentService.updateStudent(payload).subscribe({
-        next: (res) => {
+        next: (res: any) => {
+          if (apiFailed(res, this.messageService)) return;
           this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Student Updated', life: 3000 });
           this.tableComponent.loadData();
           this.hideDialog();
@@ -209,7 +212,8 @@ export class StudentComponent implements OnInit {
       });
     } else {
       this.studentService.createStudent(payload).subscribe({
-        next: (res) => {
+        next: (res: any) => {
+          if (apiFailed(res, this.messageService)) return;
           this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Student Created', life: 3000 });
           this.tableComponent.loadData();
           this.hideDialog();

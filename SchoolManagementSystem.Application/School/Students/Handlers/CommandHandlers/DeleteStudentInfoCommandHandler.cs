@@ -30,6 +30,8 @@ public class DeleteStudentInfoCommandHandler : IHttpRequestHandler<DeleteStudent
 
             if (result)
             {
+                // A deleted student must not be able to sign in any more.
+                await _unitOfWork.UserRepository.InstantDeleteAsync(x => x.StudentId == request.id);
                 return Result.Success<string>("Successfully Deleted");
             }
             else

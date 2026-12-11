@@ -25,7 +25,8 @@ public class DeleteFinancialYearCommandHandler : IHttpRequestHandler<DeleteFinan
                 return Result.Fail<string>(StatusCodes.Status404NotFound);
             }
 
-            await _unitOfWork.FinancialYearRepository.InstantDeleteWithDeactivate(entity);
+            if (!await _unitOfWork.FinancialYearRepository.InstantDeleteWithDeactivate(entity))
+                return Result.Fail<string>(StatusCodes.Status500InternalServerError, "The record could not be deleted.");
             return Result.Success("Succefully deleted");
         }
         catch (Exception ex)

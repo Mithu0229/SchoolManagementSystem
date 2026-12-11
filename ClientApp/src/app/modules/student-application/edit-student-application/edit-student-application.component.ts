@@ -1,3 +1,4 @@
+import { environment } from '../../../../environments/environment';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import {
   FormBuilder,
@@ -128,7 +129,7 @@ export class EditStudentApplicationComponent
         next: (res) => {
 
           if (res && res.isSuccess) {
-            this.imagePreview = 'http://localhost:5015' + res.data.imagePath;
+            this.imagePreview = environment.apiUrl.replace(/\/api\/?$/, '') + res.data.imagePath;
             res.data.imagePath = this.imagePreview; // Add imageUrl to data for patching
             if (typeof this.imagePreview === 'string') {
               this.preloadSelectedFileFromImageUrl(this.imagePreview);

@@ -14,6 +14,7 @@ public class InsertFeeTemplateCommandHandler : IHttpRequestHandler<InsertFeeTemp
         {
             if (request is null) return Result.Fail<FeeTemplateResponse>(StatusCodes.Status406NotAcceptable);
             request.FeeTemplate.TemplateName = request.FeeTemplate.TemplateName.Trim();
+            request.FeeTemplate.ClearUnselectedIds();
             var duplicate = await _unitOfWork.FeeTemplateRepository.GetAllNoneDeleted()
                 .Where(x => x.TemplateName.ToLower() == request.FeeTemplate.TemplateName.ToLower() && x.ClassId == request.FeeTemplate.ClassId && x.GroupId == request.FeeTemplate.GroupId && x.ShiftId == request.FeeTemplate.ShiftId)
                 .FirstOrDefaultAsync(cancellationToken);

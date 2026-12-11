@@ -27,6 +27,7 @@ import {
   TableColumn,
   TableConfig,
 } from '../../../../shared/components/table/table.interface';
+import { apiFailed } from '../../../../core/utils/api-failed';
 
 @Component({
   selector: 'app-student-list',
@@ -174,11 +175,12 @@ export class StudentListComponent implements OnInit {
     };
 
     this.http.put(`/StudentInfo/update-student-user`, payload).subscribe({
-      next: () => {
+      next: (res: any) => {
+        if (apiFailed(res, this.messageService)) return;
         this.messageService.add({
           severity: 'success',
           summary: 'Successful',
-          detail: 'Student User Updated',
+          detail: res.notificationMessage || 'Student User Updated',
           life: 3000,
         });
         this.studentDialog = false;

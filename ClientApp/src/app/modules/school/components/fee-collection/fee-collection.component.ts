@@ -20,6 +20,7 @@ import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { EMPTY_GUID } from '../../../../core/constents';
+import { apiFailed } from '../../../../core/utils/api-failed';
 
 @Component({
   selector: 'app-fee-collection',
@@ -240,7 +241,8 @@ export class FeeCollectionComponent implements OnInit {
       accept: () => {
         if (feeCollection.id) {
           this.feeCollectionService.deleteFeeCollection(feeCollection.id).subscribe({
-            next: () => {
+            next: (res: any) => {
+              if (apiFailed(res, this.messageService, 'The record was not deleted.')) return;
               this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Collection Deleted', life: 3000 });
               this.tableComponent.loadData();
             },
@@ -273,7 +275,8 @@ export class FeeCollectionComponent implements OnInit {
 
     if (this.isEditMode) {
       this.feeCollectionService.updateFeeCollection(payload).subscribe({
-        next: (res) => {
+        next: (res: any) => {
+          if (apiFailed(res, this.messageService)) return;
           this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Collection Updated', life: 3000 });
           this.tableComponent.loadData();
           this.hideDialog();
@@ -284,7 +287,8 @@ export class FeeCollectionComponent implements OnInit {
       });
     } else {
       this.feeCollectionService.createFeeCollection(payload).subscribe({
-        next: (res) => {
+        next: (res: any) => {
+          if (apiFailed(res, this.messageService)) return;
           this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Collection Created', life: 3000 });
           this.tableComponent.loadData();
           this.hideDialog();

@@ -24,7 +24,8 @@ public class DeleteSitemapCommandHandler : IHttpRequestHandler<DeleteSitemapComm
             {
                 foreach (var permission in permissionList) 
                 {
-                    await _unitOfWork.RoleMenuRepository.InstantDelete(permission);
+                    if (!await _unitOfWork.RoleMenuRepository.InstantDelete(permission))
+                        return Result.Fail<string>(StatusCodes.Status500InternalServerError, "The record could not be deleted.");
                 }
             }
             var sitemap = await _unitOfWork.SitemapRepository.GetSingleNoneDeletedAsync(x => x.Id == request.id);

@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
+import { ToastService } from '../../../../../core/services/toast.service';
 import { ActivatedRoute } from '@angular/router';
 import {
   FormBuilder,
@@ -42,6 +43,8 @@ interface PaidFeeRow {
   styleUrl: './dashboard-tab.component.scss',
 })
 export class DashboardTabComponent implements OnInit {
+  private readonly toastService = inject(ToastService);
+
   private route = inject(ActivatedRoute);
   private studentService = inject(StudentService);
   private fb = inject(FormBuilder);
@@ -291,10 +294,12 @@ export class DashboardTabComponent implements OnInit {
           this.updateProfileFields(this.studentData);
           this.isEditing = false;
         } else {
-          console.error('Update failed:', res.errors);
+          this.toastService.error(
+            res.notificationMessage || res.errors?.[0] || 'Your profile was not saved.',
+          );
         }
       },
-      error: (err) => console.error('Error updating student data:', err),
+      error: () => this.toastService.error('Your profile was not saved.'),
     });
   }
 

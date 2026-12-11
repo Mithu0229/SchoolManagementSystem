@@ -12,6 +12,7 @@ import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { EMPTY_GUID } from '../../../../core/constents';
+import { apiFailed } from '../../../../core/utils/api-failed';
 
 @Component({
   selector: 'app-section',
@@ -128,7 +129,8 @@ export class SectionComponent implements OnInit {
       accept: () => {
         if (section.id) {
           this.sectionService.deleteSection(section.id).subscribe({
-            next: () => {
+            next: (res: any) => {
+              if (apiFailed(res, this.messageService, 'The record was not deleted.')) return;
               this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Section Deleted', life: 3000 });
               this.tableComponent.loadData();
             },
@@ -161,7 +163,8 @@ export class SectionComponent implements OnInit {
 
     if (this.isEditMode) {
       this.sectionService.updateSection(payload).subscribe({
-        next: (res) => {
+        next: (res: any) => {
+          if (apiFailed(res, this.messageService)) return;
           this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Section Updated', life: 3000 });
           this.tableComponent.loadData();
           this.hideDialog();
@@ -172,7 +175,8 @@ export class SectionComponent implements OnInit {
       });
     } else {
       this.sectionService.createSection(payload).subscribe({
-        next: (res) => {
+        next: (res: any) => {
+          if (apiFailed(res, this.messageService)) return;
           this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Section Created', life: 3000 });
           this.tableComponent.loadData();
           this.hideDialog();

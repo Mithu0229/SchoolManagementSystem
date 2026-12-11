@@ -18,6 +18,7 @@ import { AcademicClassService } from '../../services/academic-class.service';
 import { StudentGroupService } from '../../services/student-group.service';
 import { ShiftService } from '../../services/shift.service';
 import { FeeHeadService } from '../../services/fee-head.service';
+import { apiFailed } from '../../../../core/utils/api-failed';
 
 @Component({
   selector: 'app-fee-template',
@@ -206,7 +207,8 @@ export class FeeTemplateComponent implements OnInit {
       accept: () => {
         if (feeTemplate.id) {
           this.feeTemplateService.deleteFeeTemplate(feeTemplate.id).subscribe({
-            next: () => {
+            next: (res: any) => {
+              if (apiFailed(res, this.messageService, 'The record was not deleted.')) return;
               this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Template Deleted', life: 3000 });
               this.tableComponent.loadData();
             },
@@ -239,7 +241,8 @@ export class FeeTemplateComponent implements OnInit {
 
     if (this.isEditMode) {
       this.feeTemplateService.updateFeeTemplate(payload).subscribe({
-        next: (res) => {
+        next: (res: any) => {
+          if (apiFailed(res, this.messageService)) return;
           this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Template Updated', life: 3000 });
           this.tableComponent.loadData();
           this.hideDialog();
@@ -250,7 +253,8 @@ export class FeeTemplateComponent implements OnInit {
       });
     } else {
       this.feeTemplateService.createFeeTemplate(payload).subscribe({
-        next: (res) => {
+        next: (res: any) => {
+          if (apiFailed(res, this.messageService)) return;
           this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Template Created', life: 3000 });
           this.tableComponent.loadData();
           this.hideDialog();

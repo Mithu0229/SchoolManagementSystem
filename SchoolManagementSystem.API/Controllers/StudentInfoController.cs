@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using SchoolManagementSystem.Application.Common;
 using SchoolManagementSystem.Application.School.Students.Commands;
 using SchoolManagementSystem.Application.School.Students.Models;
@@ -7,6 +8,7 @@ namespace SchoolManagementSystem.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class StudentInfoController : PublicBaseController
     {
         private readonly IWebHostEnvironment _env;
@@ -15,6 +17,8 @@ namespace SchoolManagementSystem.API.Controllers
             _env = env;
         }
         [HttpPost("save-student")]
+        [AllowAnonymous] // online registration from the login page
+        [RequestSizeLimit(5 * 1024 * 1024)]
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(StudentInfoResponse))]
         public async Task<IResult> Post([FromForm] StudentInfoRequest request)
         {
@@ -24,6 +28,8 @@ namespace SchoolManagementSystem.API.Controllers
             {
                 var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
                 var extension = Path.GetExtension(request.Image.FileName).ToLower();
+                if (!allowedExtensions.Contains(extension))
+                    return Result.Fail<string>(StatusCodes.Status400BadRequest, "Only .jpg, .jpeg or .png images are allowed.");
                 var uploadFolder = Path.Combine(_env.WebRootPath, "uploads/students");
                 Directory.CreateDirectory(uploadFolder);
 
@@ -81,6 +87,8 @@ namespace SchoolManagementSystem.API.Controllers
             {
                 var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
                 var extension = Path.GetExtension(request.Image.FileName).ToLower();
+                if (!allowedExtensions.Contains(extension))
+                    return Result.Fail<string>(StatusCodes.Status400BadRequest, "Only .jpg, .jpeg or .png images are allowed.");
                 var uploadFolder = Path.Combine(_env.WebRootPath, "uploads/students");
                 Directory.CreateDirectory(uploadFolder);
 
@@ -109,6 +117,8 @@ namespace SchoolManagementSystem.API.Controllers
             {
                 var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
                 var extension = Path.GetExtension(request.Image.FileName).ToLower();
+                if (!allowedExtensions.Contains(extension))
+                    return Result.Fail<string>(StatusCodes.Status400BadRequest, "Only .jpg, .jpeg or .png images are allowed.");
                 var uploadFolder = Path.Combine(_env.WebRootPath, "uploads/students");
                 Directory.CreateDirectory(uploadFolder);
 

@@ -22,6 +22,7 @@ public class InsertAdmissionCommandHandler : IHttpRequestHandler<InsertAdmission
                 return Result.Fail<AdmissionResponse>(StatusCodes.Status403Forbidden, "Admission already exists");
             }
 
+            request.Admission.ClearUnselectedIds();
             var entity = request.Admission.Adapt<Admission>();
             entity.Id = Guid.NewGuid(); 
             await _unitOfWork.AdmissionRepository.AddAsync(entity);

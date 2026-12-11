@@ -14,6 +14,7 @@ public class UpdateFeeTemplateCommandHandler : IHttpRequestHandler<UpdateFeeTemp
         {
             if (request is null || request.FeeTemplate.Id == Guid.Empty) return Result.Fail<FeeTemplateResponse>(StatusCodes.Status406NotAcceptable);
             request.FeeTemplate.TemplateName = request.FeeTemplate.TemplateName.Trim();
+            request.FeeTemplate.ClearUnselectedIds();
             var entity = await _unitOfWork.FeeTemplateRepository.GetSingleNoneDeletedAsync(x => x.Id == request.FeeTemplate.Id);
             if (entity is null) return Result.Fail<FeeTemplateResponse>(StatusCodes.Status404NotFound);
             var duplicate = await _unitOfWork.FeeTemplateRepository.GetAllNoneDeleted()

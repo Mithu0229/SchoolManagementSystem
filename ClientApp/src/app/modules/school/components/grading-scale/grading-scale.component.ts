@@ -9,6 +9,7 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MessageService, ConfirmationService } from 'primeng/api';
+import { apiFailed } from '../../../../core/utils/api-failed';
 
 @Component({
   selector: 'app-grading-scale',
@@ -169,13 +170,15 @@ export class GradingScaleComponent implements OnInit {
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.gradingScaleService.deleteGradingScale(scale.id).subscribe({
-          next: () => {
+          next: (res: any) => {
+            if (apiFailed(res, this.messageService, 'The record was not deleted.')) return;
             this.messageService.add({ severity: 'success', summary: 'Deleted', detail: 'Grading scale deleted.' });
             if (this.selectedScale?.id === scale.id) {
               this.selectedScale = null;
             }
             this.loadScales();
-          }
+          },
+          error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to delete grading scale.' })
         });
       }
     });

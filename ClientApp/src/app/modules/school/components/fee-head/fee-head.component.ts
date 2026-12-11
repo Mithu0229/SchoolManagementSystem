@@ -12,6 +12,7 @@ import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { EMPTY_GUID } from '../../../../core/constents';
+import { apiFailed } from '../../../../core/utils/api-failed';
 
 @Component({
   selector: 'app-fee-head',
@@ -128,7 +129,8 @@ export class FeeHeadComponent implements OnInit {
       accept: () => {
         if (feeHead.id) {
           this.feeHeadService.deleteFeeHead(feeHead.id).subscribe({
-            next: () => {
+            next: (res: any) => {
+              if (apiFailed(res, this.messageService, 'The record was not deleted.')) return;
               this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Fee Head Deleted', life: 3000 });
               this.tableComponent.loadData();
             },
@@ -161,7 +163,8 @@ export class FeeHeadComponent implements OnInit {
 
     if (this.isEditMode) {
       this.feeHeadService.updateFeeHead(payload).subscribe({
-        next: (res) => {
+        next: (res: any) => {
+          if (apiFailed(res, this.messageService)) return;
           this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Fee Head Updated', life: 3000 });
           this.tableComponent.loadData();
           this.hideDialog();
@@ -172,7 +175,8 @@ export class FeeHeadComponent implements OnInit {
       });
     } else {
       this.feeHeadService.createFeeHead(payload).subscribe({
-        next: (res) => {
+        next: (res: any) => {
+          if (apiFailed(res, this.messageService)) return;
           this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Fee Head Created', life: 3000 });
           this.tableComponent.loadData();
           this.hideDialog();

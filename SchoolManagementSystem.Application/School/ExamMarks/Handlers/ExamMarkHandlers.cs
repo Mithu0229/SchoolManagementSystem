@@ -385,7 +385,10 @@ public class ExamMarkHandlers :
 
                 decimal? yearly = subMarks.FirstOrDefault(m =>
                     (yearlyId.HasValue && m.ExamComponentId == yearlyId.Value) ||
-                    (components.FirstOrDefault(c => c.Id == m.ExamComponentId)?.ComponentName.Contains("Yearly", StringComparison.OrdinalIgnoreCase) == true)
+                    // "Half-Yearly" also contains "Yearly" and must not be counted as the final exam.
+                    (components.FirstOrDefault(c => c.Id == m.ExamComponentId)?.ComponentName is { } name
+                        && name.Contains("Yearly", StringComparison.OrdinalIgnoreCase)
+                        && !name.Contains("Half", StringComparison.OrdinalIgnoreCase))
                 )?.MarksObtained;
 
                 decimal term2Total = (ct3 ?? 0) + (ct4 ?? 0) + (yearly ?? 0);
@@ -465,7 +468,9 @@ public class ExamMarkHandlers :
 
     private async Task EnsureExamComponentsSeededAsync(Guid? sessionId, CancellationToken cancellationToken)
     {
-        var anyComp = await _unitOfWork.ExamComponentRepository.GetAllNoneDeleted().AnyAsync(cancellationToken);
+        // Look across tenants: a user without one saw no components and added another set on every visit.
+        var anyComp = await _unitOfWork.ExamComponentRepository.GetAllNoneDeleted(false, true)
+            .AnyAsync(x => sessionId == null || x.AcademicSessionId == sessionId, cancellationToken);
         if (!anyComp)
         {
             var defaults = new List<ExamComponent>

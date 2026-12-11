@@ -12,6 +12,7 @@ import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { EMPTY_GUID } from '../../../../core/constents';
+import { apiFailed } from '../../../../core/utils/api-failed';
 
 @Component({
   selector: 'app-shift',
@@ -126,7 +127,8 @@ export class ShiftComponent implements OnInit {
       accept: () => {
         if (shift.id) {
           this.shiftService.deleteShift(shift.id).subscribe({
-            next: () => {
+            next: (res: any) => {
+              if (apiFailed(res, this.messageService, 'The record was not deleted.')) return;
               this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Shift Deleted', life: 3000 });
               this.tableComponent.loadData();
             },
@@ -159,7 +161,8 @@ export class ShiftComponent implements OnInit {
 
     if (this.isEditMode) {
       this.shiftService.updateShift(payload).subscribe({
-        next: (res) => {
+        next: (res: any) => {
+          if (apiFailed(res, this.messageService)) return;
           this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Shift Updated', life: 3000 });
           this.tableComponent.loadData();
           this.hideDialog();
@@ -170,7 +173,8 @@ export class ShiftComponent implements OnInit {
       });
     } else {
       this.shiftService.createShift(payload).subscribe({
-        next: (res) => {
+        next: (res: any) => {
+          if (apiFailed(res, this.messageService)) return;
           this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Shift Created', life: 3000 });
           this.tableComponent.loadData();
           this.hideDialog();

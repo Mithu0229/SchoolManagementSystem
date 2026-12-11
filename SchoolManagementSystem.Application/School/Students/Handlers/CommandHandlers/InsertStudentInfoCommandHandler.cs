@@ -29,6 +29,18 @@ public class InsertStudentInfoCommandHandler : IHttpRequestHandler<InsertStudent
                 return Result.Fail<StudentInfoResponse>(StatusCodes.Status406NotAcceptable);
             }
             var id = Guid.NewGuid();
+
+            // Online registration is anonymous, so there is no tenant in the token. Take it from the
+            // class applied for; without a tenant nobody can edit or delete the student later.
+            var tenantId = _currentUserService.TenantId;
+            if (tenantId == null && Guid.TryParse(request.StudentInfo?.ApplicationForClass, out var classId))
+            {
+                tenantId = await _unitOfWork.AcademicClassRepository.GetAllNoneDeleted(true, true)
+                    .Where(x => x.Id == classId)
+                    .Select(x => x.TenantId)
+                    .FirstOrDefaultAsync(cancellationToken);
+            }
+
             if (request.StudentInfo != null)
             {
                 var user = new User()
@@ -41,15 +53,25 @@ public class InsertStudentInfoCommandHandler : IHttpRequestHandler<InsertStudent
                     UserType = Domain.Enums.UserTypes.Student,
                     PhoneNumber = request.StudentInfo.StudentPhone!,
                     IsActive = false,
-                    StudentId = id
+                    StudentId = id,
+                    TenantId = tenantId
 
                 };
+
+                // The login email is built from the name and must be unique; number repeated names.
+                var loginEmail = user.Email;
+                for (var n = 2; await _unitOfWork.UserRepository.GetAllNoneDeleted(true, true)
+                         .AnyAsync(x => x.Email == user.Email, cancellationToken); n++)
+                {
+                    user.Email = loginEmail.Replace("@", n + "@");
+                }
                 user.Password = BCrypt.Net.BCrypt.HashPassword(user.Email);
                 await _unitOfWork.UserRepository.AddAsync(user);
             }
 
             var studentInfo = request.StudentInfo.Adapt<StudentInfo>();
             studentInfo.Id = id;
+            studentInfo.TenantId = tenantId;
 
             // Generate unique Student Custom ID (STD-0000001, STD-0000002, ...)
             //var lastStudent = await _unitOfWork.StudentInfoRepository.GetAllNoneDeleted()
@@ -68,7 +90,7 @@ public class InsertStudentInfoCommandHandler : IHttpRequestHandler<InsertStudent
             studentInfo.StdCID = DateTime.Now.ToString("yyyyMMddHHmmss");
             // Keep incrementing until the code is unique (several students can be saved within
             // the same second, e.g. during Excel bulk import).
-            while (await _unitOfWork.StudentInfoRepository.GetSingleAsync(x => x.StdCID == studentInfo.StdCID) != null)
+            while (await _unitOfWork.StudentInfoRepository.GetAllNoneDeleted(true, true).AnyAsync(x => x.StdCID == studentInfo.StdCID, cancellationToken))
             {
                 studentInfo.StdCID = (Convert.ToInt64(studentInfo.StdCID) + 1).ToString();
             }

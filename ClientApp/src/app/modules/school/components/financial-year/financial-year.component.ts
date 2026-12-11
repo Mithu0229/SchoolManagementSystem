@@ -14,6 +14,7 @@ import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { EMPTY_GUID } from '../../../../core/constents';
+import { apiFailed } from '../../../../core/utils/api-failed';
 
 @Component({
   selector: 'app-financial-year',
@@ -141,7 +142,8 @@ export class FinancialYearComponent implements OnInit {
       accept: () => {
         if (financialYear.id) {
           this.financialYearService.deleteFinancialYear(financialYear.id).subscribe({
-            next: () => {
+            next: (res: any) => {
+              if (apiFailed(res, this.messageService, 'The record was not deleted.')) return;
               this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Financial Year Deleted', life: 3000 });
               this.tableComponent.loadData();
             },
@@ -174,7 +176,8 @@ export class FinancialYearComponent implements OnInit {
 
     if (this.isEditMode) {
       this.financialYearService.updateFinancialYear(payload).subscribe({
-        next: (res) => {
+        next: (res: any) => {
+          if (apiFailed(res, this.messageService)) return;
           this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Financial Year Updated', life: 3000 });
           this.tableComponent.loadData();
           this.hideDialog();
@@ -185,7 +188,8 @@ export class FinancialYearComponent implements OnInit {
       });
     } else {
       this.financialYearService.createFinancialYear(payload).subscribe({
-        next: (res) => {
+        next: (res: any) => {
+          if (apiFailed(res, this.messageService)) return;
           this.messageService.add({ severity: 'success', summary: 'Successful', detail: 'Financial Year Created', life: 3000 });
           this.tableComponent.loadData();
           this.hideDialog();

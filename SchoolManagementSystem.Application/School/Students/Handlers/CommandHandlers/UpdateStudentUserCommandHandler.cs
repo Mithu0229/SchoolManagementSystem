@@ -63,7 +63,16 @@ public class UpdateStudentUserCommandHandler : IHttpRequestHandler<UpdateStudent
                     string loginUrl = "https://sms.edugateserp.com/login"; // placeholder, configure as needed
                     string message = $"Dear Student, your username is {student.StdCID} and password is {passwordToSend}. Login at: {loginUrl}";
                     
-                    await _smsService.SendSmsAsync(student.StudentPhone, message);
+                    // The account is already saved here, so an SMS problem must not be reported
+                    // as "not saved".
+                    bool sent;
+                    try { sent = await _smsService.SendSmsAsync(student.StudentPhone, message); }
+                    catch (Exception) { sent = false; }
+
+                    if (!sent)
+                    {
+                        return Result.Success(true, "Student user saved, but the SMS could not be sent.");
+                    }
                 }
             }
 

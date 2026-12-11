@@ -5,6 +5,7 @@ import { EMPTY_GUID } from '../../core/constents';
 import { TableComponent } from '../../shared/components/table/table.component';
 import { TableColumn, TableConfig } from '../../shared/components/table/table.interface';
 import { PlotResource, PlotService, apiError } from './plot.service';
+import { apiFailed } from '../../core/utils/api-failed';
 
 /** List + dialog behaviour shared by the four Plot maintenance screens. */
 @Directive()
@@ -89,8 +90,9 @@ export abstract class PlotCrudScreen<T extends { id: string }> {
 
     const value = this.form.getRawValue();
     this.plotService.save(this.resource, { ...value, id: value.id || EMPTY_GUID }, this.isEdit).subscribe({
-      next: (res) => {
+      next: (res: any) => {
         this.saving = false;
+        if (apiFailed(res, this.messages)) return;
         this.messages.add({ severity: 'success', summary: 'Successful', detail: res.notificationMessage, life: 3000 });
         this.close();
         this.table.loadData();
@@ -109,7 +111,8 @@ export abstract class PlotCrudScreen<T extends { id: string }> {
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.plotService.delete(this.resource, row.id).subscribe({
-          next: () => {
+          next: (res: any) => {
+            if (apiFailed(res, this.messages, 'The record was not deleted.')) return;
             this.messages.add({ severity: 'success', summary: 'Successful', detail: 'Deleted', life: 3000 });
             this.table.loadData();
           },

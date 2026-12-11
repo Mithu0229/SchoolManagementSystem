@@ -1,3 +1,4 @@
+import { environment } from '../../../../environments/environment';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import {
   FormBuilder,
@@ -147,7 +148,7 @@ export class UpdateStudentInfoComponent
             });
 
             if (data?.imagePath) {
-              this.imagePreview = 'http://localhost:5015' + data.imagePath;
+              this.imagePreview = environment.apiUrl.replace(/\/api\/?$/, '') + data.imagePath;
               if (typeof this.imagePreview === 'string') {
                 this.preloadSelectedFileFromImageUrl(this.imagePreview);
               }

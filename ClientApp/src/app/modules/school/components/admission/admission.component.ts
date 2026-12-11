@@ -31,6 +31,7 @@ import { SectionService } from '../../services/section.service';
 import { ShiftService } from '../../services/shift.service';
 import { StudentGroupService } from '../../services/student-group.service';
 import { TeacherService } from '../../services/teacher.service';
+import { apiFailed } from '../../../../core/utils/api-failed';
 
 @Component({
   selector: 'app-admission',
@@ -245,7 +246,8 @@ export class AdmissionComponent implements OnInit {
       accept: () => {
         if (admission.id) {
           this.admissionService.deleteAdmission(admission.id).subscribe({
-            next: () => {
+            next: (res: any) => {
+              if (apiFailed(res, this.messageService, 'The record was not deleted.')) return;
               this.messageService.add({
                 severity: 'success',
                 summary: 'Successful',
@@ -287,7 +289,8 @@ export class AdmissionComponent implements OnInit {
 
     if (this.isEditMode) {
       this.admissionService.updateAdmission(payload).subscribe({
-        next: (res) => {
+        next: (res: any) => {
+          if (apiFailed(res, this.messageService)) return;
           this.messageService.add({
             severity: 'success',
             summary: 'Successful',
@@ -307,7 +310,8 @@ export class AdmissionComponent implements OnInit {
       });
     } else {
       this.admissionService.createAdmission(payload).subscribe({
-        next: (res) => {
+        next: (res: any) => {
+          if (apiFailed(res, this.messageService)) return;
           this.messageService.add({
             severity: 'success',
             summary: 'Successful',

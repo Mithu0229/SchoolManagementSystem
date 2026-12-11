@@ -71,13 +71,13 @@ public class GetStudentInfoByIdQueryHandler : IHttpRequestHandler<GetStudentInfo
                     Name = studentInfo.LocalGuardianInfo?.Name,
                     GuardianInfo = studentInfo.GuardianInfo.Adapt<GuardianInfoResponse>(),
                     LocalGuardianInfo = studentInfo.LocalGuardianInfo.Adapt<LocalGuardianInfoResponse>(),
-                    ClassFor = admission?.Class.ClassName,
+                    ClassFor = admission.Class?.ClassName,
                     Section = admission?.Section?.SectionName,
                     Shift = admission?.Shift?.ShiftName,
                     Email = studentInfo.StudentEmail,
                     MobileNo = studentInfo.StudentPhone,
-                    TeacherName = admission!.Teacher!.Name,
-                    TeacherContact = admission!.Teacher!.ContactNumber
+                    TeacherName = admission.Teacher?.Name,
+                    TeacherContact = admission.Teacher?.ContactNumber
 
 
                 };

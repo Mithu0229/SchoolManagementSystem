@@ -13,6 +13,7 @@ import { TabViewModule } from 'primeng/tabview';
 import { DropdownModule } from 'primeng/dropdown';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { MessageService, ConfirmationService } from 'primeng/api';
+import { apiFailed } from '../../../../core/utils/api-failed';
 
 @Component({
   selector: 'app-subject',
@@ -194,10 +195,12 @@ export class SubjectComponent implements OnInit {
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         this.subjectService.deleteSubject(sub.id!).subscribe({
-          next: () => {
+          next: (res: any) => {
+            if (apiFailed(res, this.messageService, 'The record was not deleted.')) return;
             this.messageService.add({ severity: 'success', summary: 'Deleted', detail: 'Subject deleted.' });
             this.loadSubjects();
-          }
+          },
+          error: () => this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to delete subject.' })
         });
       }
     });
