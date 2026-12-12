@@ -15,11 +15,12 @@ public class InsertAdmissionCommandHandler : IHttpRequestHandler<InsertAdmission
         try
         {
             var student = await _unitOfWork.AdmissionRepository.GetAllNoneDeleted(false, true)
-                .Where(x => x.BranchId == request.Admission.BranchId && x.StudentId == request.Admission.StudentId)
+                .Where(x => x.BranchId == request.Admission.BranchId && x.StudentId == request.Admission.StudentId
+                    && x.AcademicSessionId == request.Admission.AcademicSessionId)
                 .FirstOrDefaultAsync(cancellationToken);
             if(student != null)
             {
-                return Result.Fail<AdmissionResponse>(StatusCodes.Status403Forbidden, "Admission already exists");
+                return Result.Fail<AdmissionResponse>(StatusCodes.Status403Forbidden, "Admission already exists for this academic session");
             }
 
             request.Admission.ClearUnselectedIds();

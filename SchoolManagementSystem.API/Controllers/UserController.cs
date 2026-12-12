@@ -1,4 +1,6 @@
-﻿using SchoolManagementSystem.Application.GS.Users.Commands;
+﻿using Microsoft.AspNetCore.Authorization;
+using SchoolManagementSystem.API.Authorization;
+using SchoolManagementSystem.Application.GS.Users.Commands;
 using SchoolManagementSystem.Application.GS.Users.Models;
 using SchoolManagementSystem.Application.GS.Users.Queries;
 
@@ -6,6 +8,7 @@ namespace SchoolManagementSystem.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize, StaffOnly]
     public class UserController : PublicBaseController
     {
         [HttpGet("{id}")]
@@ -46,6 +49,7 @@ namespace SchoolManagementSystem.API.Controllers
         }
 
         [HttpPost("user-login")]
+        [AllowAnonymous]
         public async Task<IResult> UserLogin(LoginUserRequest request)
         {
             UserLoginCommand cmd = new UserLoginCommand() { LoginUser = request };

@@ -25,14 +25,25 @@ public class UpdateBillMasterCommandHandler : IHttpRequestHandler<UpdateBillMast
                 .Where(x => x.Id != request.BillMaster.Id && x.AdmissionId == request.BillMaster.AdmissionId && x.BillMonth == request.BillMaster.BillMonth && x.BillYear == request.BillMaster.BillYear)
                 .FirstOrDefaultAsync(cancellationToken);
             if (duplicate is not null) return Result.Fail(StatusCodes.Status409Conflict, "Bill already exists for this admission, month and year!");
+            if (request.BillMaster.TotalAmount < entity.CollectionAmount)
+                return Result.Fail(StatusCodes.Status400BadRequest, $"Total amount cannot be less than the {entity.CollectionAmount:N2} already collected.");
             entity.AdmissionId = request.BillMaster.AdmissionId;
             entity.BillMonth = request.BillMaster.BillMonth;
             entity.BillYear = request.BillMaster.BillYear;
             entity.TotalAmount = request.BillMaster.TotalAmount;
-            entity.DueAmount = 0;
-            entity.CollectionAmount = 0;
-            entity.IsActive = false;
-            entity.TransactionType = request.BillMaster.TransactionType;
+            // Money already collected stays on the bill; only what is still owed follows the new total.
+            if (entity.CollectionAmount > 0)
+            {
+                entity.DueAmount = entity.TotalAmount - entity.CollectionAmount;
+                entity.IsPaid = entity.DueAmount == 0;
+                entity.IsActive = entity.IsPaid;
+            }
+            else
+            {
+                entity.DueAmount = 0;
+                entity.IsActive = false;
+                entity.TransactionType = request.BillMaster.TransactionType;
+            }
             await _unitOfWork.BillMasterRepository.UpdateAsync(entity);
             var details = request.BillMaster.Details.Select(x => new BillDetail
             {

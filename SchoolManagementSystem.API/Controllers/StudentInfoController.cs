@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using SchoolManagementSystem.API.Authorization;
 using SchoolManagementSystem.Application.Common;
 using SchoolManagementSystem.Application.School.Students.Commands;
 using SchoolManagementSystem.Application.School.Students.Models;
@@ -8,7 +9,7 @@ namespace SchoolManagementSystem.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize]
+    [Authorize, StaffOnly]
     public class StudentInfoController : PublicBaseController
     {
         private readonly IWebHostEnvironment _env;
@@ -49,6 +50,7 @@ namespace SchoolManagementSystem.API.Controllers
         }
 
         [HttpGet("{id}")]
+        [StudentSelf("id")]
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(StudentInfoResponse))]
         public Task<IResult> Get(Guid id)
         {
@@ -108,6 +110,7 @@ namespace SchoolManagementSystem.API.Controllers
         }
 
         [HttpPut("update-student-info")]
+        [StudentSelf("request")]
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(StudentInfoResponse))]
         public async Task<IResult> UpdateStudentInfoOnly([FromForm] StudentInfoUpdateRequest request)
         {
@@ -137,6 +140,7 @@ namespace SchoolManagementSystem.API.Controllers
         }
 
         [HttpPut("update-student-photo/{id}")]
+        [StudentSelf("id")]
         [Consumes("multipart/form-data")]
         [RequestSizeLimit(5 * 1024 * 1024)]
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(string))]

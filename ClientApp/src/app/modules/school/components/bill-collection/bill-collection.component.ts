@@ -27,6 +27,7 @@ import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { EMPTY_GUID } from '../../../../core/constents';
+import { apiFailed } from '../../../../core/utils/api-failed';
 
 @Component({
   selector: 'app-bill-collection',
@@ -321,22 +322,15 @@ export class BillCollectionComponent implements OnInit {
     this.billMasterService.updateBillMaster(request).subscribe({
       next: (res) => {
         this.isSubmitting = false;
-        if (res.isSuccess) {
-          this.messageService.add({
-            severity: 'success',
-            summary: 'Successful',
-            detail: res.notificationMessage || 'Bill updated successfully',
-            life: 3000,
-          });
-          this.tableComponent.loadData();
-          this.hideDialog();
-        } else {
-          this.messageService.add({
-            severity: 'error',
-            summary: 'Error',
-            detail: res.errors?.join(', ') || 'Failed to update bill',
-          });
-        }
+        if (apiFailed(res, this.messageService, 'Failed to update bill')) return;
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Successful',
+          detail: res.notificationMessage || 'Bill updated successfully',
+          life: 3000,
+        });
+        this.tableComponent.loadData();
+        this.hideDialog();
       },
       error: () => {
         this.isSubmitting = false;
