@@ -15,3 +15,15 @@ public interface IPlotBookingRepository : IGenericRepository<PlotBooking>
 public interface IPlotCollectionRepository : IGenericRepository<PlotCollection>
 {
 }
+
+public interface IErpCustomerPlotRepository : IGenericRepository<ErpCustomerPlot>
+{
+}
+
+public interface IErpLedgerSummaryRepository : IGenericRepository<ErpLedgerSummary>
+{
+}
+
+public interface IErpLedgerLineRepository : IGenericRepository<ErpLedgerLine>
+{
+}

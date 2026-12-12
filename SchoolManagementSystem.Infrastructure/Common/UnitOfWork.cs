@@ -550,6 +550,15 @@ namespace SchoolManagementSystem.Infrastructure.Common
         private IPlotCollectionRepository? _plotCollectionRepository;
         public IPlotCollectionRepository PlotCollectionRepository => _plotCollectionRepository ??= new PlotCollectionRepository(_context, _currentUserService);
 
+        private IErpCustomerPlotRepository? _erpCustomerPlotRepository;
+        public IErpCustomerPlotRepository ErpCustomerPlotRepository => _erpCustomerPlotRepository ??= new ErpCustomerPlotRepository(_context, _currentUserService);
+
+        private IErpLedgerSummaryRepository? _erpLedgerSummaryRepository;
+        public IErpLedgerSummaryRepository ErpLedgerSummaryRepository => _erpLedgerSummaryRepository ??= new ErpLedgerSummaryRepository(_context, _currentUserService);
+
+        private IErpLedgerLineRepository? _erpLedgerLineRepository;
+        public IErpLedgerLineRepository ErpLedgerLineRepository => _erpLedgerLineRepository ??= new ErpLedgerLineRepository(_context, _currentUserService);
+
         #endregion
 
         #region Students

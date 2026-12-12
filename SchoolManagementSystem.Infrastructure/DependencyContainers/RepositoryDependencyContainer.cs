@@ -45,6 +45,9 @@ public class RepositoryDependencyContainer
         services.AddScoped<IPlotRepository, PlotRepository>();
         services.AddScoped<IPlotBookingRepository, PlotBookingRepository>();
         services.AddScoped<IPlotCollectionRepository, PlotCollectionRepository>();
+        services.AddScoped<IErpCustomerPlotRepository, ErpCustomerPlotRepository>();
+        services.AddScoped<IErpLedgerSummaryRepository, ErpLedgerSummaryRepository>();
+        services.AddScoped<IErpLedgerLineRepository, ErpLedgerLineRepository>();
         services.AddScoped<IStudentRepository, StudentRepository>();
         services.AddScoped<IAdmissionRepository, AdmissionRepository>();
         services.AddScoped<IFeeTemplateRepository, FeeTemplateRepository>();

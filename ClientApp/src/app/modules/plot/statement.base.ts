@@ -4,7 +4,7 @@ import { Subscription } from 'rxjs';
 import { BookingOption, PlotStatement } from './plot.models';
 import { PlotService, apiError } from './plot.service';
 
-/** Pick a booking, load its statement, print it. */
+/** Pick an ERP customer, load its statement from the ERP_ tables, print it. */
 @Directive()
 export abstract class PlotStatementScreen implements OnInit {
   private plotService = inject(PlotService);
@@ -15,9 +15,35 @@ export abstract class PlotStatementScreen implements OnInit {
   bookingId: string | null = null;
   statement: PlotStatement | null = null;
   loading = false;
+  syncing = false;
 
   ngOnInit(): void {
-    this.plotService.bookingOptions().subscribe((bookings) => (this.bookings = bookings));
+    this.loadBookings();
+  }
+
+  private loadBookings(): void {
+    this.plotService.erpCustomerOptions().subscribe((bookings) => (this.bookings = bookings));
+  }
+
+  /** Pull the latest plot sales and receipts from the ERP, then refresh what is on screen. */
+  syncFromErp(): void {
+    this.syncing = true;
+    this.plotService.syncFromErp().subscribe({
+      next: (res) => {
+        this.syncing = false;
+        const skipped: string[] = (res.data as any)?.skipped ?? [];
+        this.messages.add({ severity: 'success', summary: 'ERP Sync', detail: res.notificationMessage || 'Done', life: 8000 });
+        if (skipped.length) {
+          this.messages.add({ severity: 'warn', summary: `${skipped.length} skipped`, detail: skipped.slice(0, 5).join('\n'), sticky: true });
+        }
+        this.loadBookings();
+        if (this.bookingId) this.load();
+      },
+      error: (err) => {
+        this.syncing = false;
+        this.messages.add({ severity: 'error', summary: 'ERP Sync', detail: apiError(err, 'ERP sync failed') });
+      },
+    });
   }
 
   load(): void {
@@ -26,7 +52,7 @@ export abstract class PlotStatementScreen implements OnInit {
     this.statement = null;
     this.loading = !!this.bookingId;
     if (!this.bookingId) return;
-    this.request = this.plotService.statement(this.bookingId).subscribe({
+    this.request = this.plotService.erpStatement(this.bookingId).subscribe({
       next: (statement) => {
         this.statement = statement;
         this.loading = false;

@@ -49,6 +49,25 @@ export class PlotService {
       .pipe(map((res) => ensureSuccess(res).data ?? []));
   }
 
+  /** Save the three ERP APIs into the ERP_ tables (rows are updated, never duplicated). */
+  syncFromErp(): Observable<ApiResponse> {
+    return this.http.post<ApiResponse>('/ErpPlot/sync', {}).pipe(map(ensureSuccess));
+  }
+
+  /** ERP customers from ERP_LedgerSummaries; id is the ERP customer id. */
+  erpCustomerOptions(): Observable<BookingOption[]> {
+    return this.http
+      .get<ApiResponse<BookingOption[]>>('/ErpPlot/dropdown')
+      .pipe(map((res) => ensureSuccess(res).data ?? []));
+  }
+
+  /** Credit realization and ledger for one ERP customer, from the ERP_ tables. */
+  erpStatement(customerId: string): Observable<PlotStatement | null> {
+    return this.http
+      .get<ApiResponse<PlotStatement>>(`/ErpPlot/${customerId}/statement`)
+      .pipe(map((res) => ensureSuccess(res).data ?? null));
+  }
+
   statement(bookingId: string): Observable<PlotStatement | null> {
     return this.http
       .get<ApiResponse<PlotStatement>>(`/PlotBooking/${bookingId}/statement`)

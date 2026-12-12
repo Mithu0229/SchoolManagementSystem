@@ -41,6 +41,9 @@ public interface IUnitOfWork : IDisposable
     IPlotRepository PlotRepository { get; }
     IPlotBookingRepository PlotBookingRepository { get; }
     IPlotCollectionRepository PlotCollectionRepository { get; }
+    IErpCustomerPlotRepository ErpCustomerPlotRepository { get; }
+    IErpLedgerSummaryRepository ErpLedgerSummaryRepository { get; }
+    IErpLedgerLineRepository ErpLedgerLineRepository { get; }
     IDivisionRepository DivisionRepository { get; }
     IUserRepository UserRepository { get; }
     IRoleRepository RoleRepository { get; }

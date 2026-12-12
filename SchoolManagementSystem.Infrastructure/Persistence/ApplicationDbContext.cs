@@ -54,6 +54,9 @@ namespace SchoolManagementSystem.Infrastructure.Persistence
         public DbSet<Plot> Plots { get; set; }
         public DbSet<PlotBooking> PlotBookings { get; set; }
         public DbSet<PlotCollection> PlotCollections { get; set; }
+        public DbSet<ErpCustomerPlot> ErpCustomerPlots { get; set; }
+        public DbSet<ErpLedgerSummary> ErpLedgerSummaries { get; set; }
+        public DbSet<ErpLedgerLine> ErpLedgerLines { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

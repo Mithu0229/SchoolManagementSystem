@@ -6,6 +6,7 @@
     <p-select [(ngModel)]="bookingId" (onChange)="load()" [options]="bookings" optionLabel="name" optionValue="id"
       [filter]="true" filterBy="name" [showClear]="true" placeholder="Search ERC ID or name" styleClass="w-80"></p-select>
     <p-button label="Print" icon="pi pi-print" [disabled]="!statement" (click)="print()"></p-button>
+    <p-button label="Sync from ERP" icon="pi pi-refresh" severity="secondary" [loading]="syncing" (click)="syncFromErp()"></p-button>
     <span class="text-gray-500" *ngIf="loading">Loading...</span>
   </div>
 

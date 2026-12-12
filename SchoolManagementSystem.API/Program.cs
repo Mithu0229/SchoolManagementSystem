@@ -31,6 +31,7 @@ builder.Services.AddDbContext<AttendanceDbContext>(options =>
 builder.Services.AddHostedService<AttendanceSmsBackgroundService>();
 
 builder.Services.AddHttpClient<ISmsService, SmsService>();
+builder.Services.AddHttpClient<SchoolManagementSystem.Application.School.Plots.Erp.IErpClient, ErpClient>();
 
 // Configure CORS
 builder.Services.AddCors(options =>
