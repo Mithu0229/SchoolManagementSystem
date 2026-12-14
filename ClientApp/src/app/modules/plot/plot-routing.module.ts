@@ -13,38 +13,38 @@ import { PlotLedgerComponent } from './plot-ledger/plot-ledger.component';
 const routes: Routes = [
   {
     path: '',
-    //canActivate: [authGuard],
+    canActivate: [authGuard],
     component: AppLayout,
     children: [
       {
         path: 'payment-scheme',
         component: PaymentSchemeComponent,
-        //canActivate: [authGuard, permissionGuard('/plot/payment-scheme')],
+        canActivate: [authGuard, permissionGuard('/plot/payment-scheme')],
       },
       {
         path: 'setup',
         component: PlotSetupComponent,
-        //canActivate: [authGuard, permissionGuard('/plot/setup')],
+        canActivate: [authGuard, permissionGuard('/plot/setup')],
       },
       {
         path: 'booking',
         component: PlotBookingComponent,
-        //canActivate: [authGuard, permissionGuard('/plot/booking')],
+        canActivate: [authGuard, permissionGuard('/plot/booking')],
       },
       {
         path: 'collection',
         component: PlotCollectionComponent,
-        //canActivate: [authGuard, permissionGuard('/plot/collection')],
+        canActivate: [authGuard, permissionGuard('/plot/collection')],
       },
       {
         path: 'credit-realization',
         component: CreditRealizationComponent,
-        //canActivate: [authGuard, permissionGuard('/plot/credit-realization')],
+        canActivate: [authGuard, permissionGuard('/plot/credit-realization')],
       },
       {
         path: 'ledger',
         component: PlotLedgerComponent,
-        //canActivate: [authGuard, permissionGuard('/plot/ledger')],
+        canActivate: [authGuard, permissionGuard('/plot/ledger')],
       },
       { path: '', redirectTo: 'credit-realization', pathMatch: 'full' },
     ],

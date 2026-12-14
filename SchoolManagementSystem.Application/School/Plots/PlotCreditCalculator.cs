@@ -24,7 +24,13 @@ public class PlotCreditRow
     public decimal TotalReceivable { get; set; }
     public decimal YearReceived { get; set; }
     public decimal CumDue { get; set; }
+    /// <summary>Cum.Due with the surcharge added ("25% + Cum.Credit").</summary>
     public decimal CumCredit { get; set; }
+    /// <summary>
+    /// Year 1: the year's Cum.Credit. Later years: the previous year's Cum.Credit plus this
+    /// year's receivable, i.e. what was owed for the year before its receipts came in.
+    /// </summary>
+    public decimal TotalCumCredit { get; set; }
     /// <summary>True when the due date has not arrived yet.</summary>
     public bool IsProjected { get; set; }
 }
@@ -90,19 +96,23 @@ public static class PlotCreditCalculator
             var received = input.Receipts
                 .Where(x => (year == 1 || x.Date.Date > previousDue) && x.Date.Date <= dueDate)
                 .Sum(x => x.Amount);
+            // Excel (Analysis sheet): Cum.Due = G20 = D20-F20, later G = I-F.
             var cumDue = totalReceivable - received;
-            // No surcharge on a paid-up or overpaid balance. Sub-paisa leftovers count as paid.
-            carried = Round(cumDue) > 0 ? cumDue * (1 + input.SurchargePercent / 100m) : cumDue;
+            var previousCredit = carried;
+            // Excel: Cum.Credit = G + G*25%, applied to every year as the sheet does.
+            carried = cumDue * (1 + input.SurchargePercent / 100m);
 
             result.Rows.Add(new PlotCreditRow
             {
                 YearNo = year,
                 DueDate = dueDate,
                 YearlyReceivable = Round(receivable),
-                TotalReceivable = Round(totalReceivable),
+                //TotalReceivable = Round(totalReceivable),
                 YearReceived = Round(received),
                 CumDue = Round(cumDue),
                 CumCredit = Round(carried),
+                // Excel: Total Cum.Credit = I20 = H20, later I = D + H(previous year).
+                TotalCumCredit = Round(year == 1 ? carried : previousCredit + receivable),
                 IsProjected = dueDate > asOf.Date
             });
             previousDue = dueDate;

@@ -72,6 +72,7 @@ export interface CreditRow {
   yearReceived: number;
   cumDue: number;
   cumCredit: number;
+  totalCumCredit: number;
   isProjected: boolean;
 }
 

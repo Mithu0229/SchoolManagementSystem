@@ -313,7 +313,7 @@ public class GetErpPlotStatementQueryHandler(IUnitOfWork unitOfWork) : IHttpRequ
             DownPaymentPercent = Math.Round(downPayment * 100 / total, 2),
             InstallmentMonths = months,
             // Not kept in the ERP.
-            SurchargePercent = 0,
+            SurchargePercent = 25,
             ExtraYears = 0,
             TotalValue = total,
             IsActive = true,
