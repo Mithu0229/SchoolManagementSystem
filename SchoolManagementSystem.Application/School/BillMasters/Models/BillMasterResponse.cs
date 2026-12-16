@@ -6,7 +6,12 @@ public class BillMasterResponse
     public Guid AdmissionId { get; set; }
     public string? AdmissionRollNo { get; set; }
     public string? StdCID { get; set; }
+    public string? StudentName { get; set; }
     public int BillMonth { get; set; }
+    /// <summary>Month name (e.g. "January") derived from BillMonth.</summary>
+    public string MonthName => BillMonth >= 1 && BillMonth <= 12
+        ? System.Globalization.CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(BillMonth)
+        : BillMonth.ToString();
     public int BillYear { get; set; }
     public decimal TotalAmount { get; set; }
     public decimal PartialAmount { get; set; }

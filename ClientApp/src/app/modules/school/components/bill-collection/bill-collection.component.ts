@@ -91,7 +91,8 @@ export class BillCollectionComponent implements OnInit {
   initializeColumns(): void {
     this.columns = [
       { field: 'stdCID', header: 'StdCID', sortable: true },
-      { field: 'billMonth', header: 'Month', sortable: true },
+      { field: 'studentName', header: 'Student Name', sortable: true },
+      { field: 'monthName', header: 'Month', sortable: true },
       { field: 'billYear', header: 'Year', sortable: true },
       {
         field: 'totalAmount',
@@ -133,7 +134,7 @@ export class BillCollectionComponent implements OnInit {
       pageSize: 10,
       pageSizeOptions: [5, 10, 25],
       showSearch: true,
-      searchPlaceholder: 'Search by roll no, month or year',
+      searchPlaceholder: 'Search by StdCID, name, roll, month, year or amount',
       emptyMessage: 'No bills found',
       showCreateButton: false,
       showCheckboxColumn: false,

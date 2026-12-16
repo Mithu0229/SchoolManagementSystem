@@ -529,7 +529,7 @@ public class AttendanceSmsBackgroundService : BackgroundService
                 _logger.LogError(ex, "Background Service Error");
             }
 
-            await Task.Delay(3000, stoppingToken);
+            await Task.Delay(10800, stoppingToken);
         }
     }
 }

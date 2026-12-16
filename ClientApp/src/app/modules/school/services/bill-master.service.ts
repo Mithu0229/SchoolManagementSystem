@@ -23,7 +23,9 @@ export interface BillMasterResponse {
   admissionId: string;
   admissionRollNo?: string;
   stdCID?: string;
+  studentName?: string;
   billMonth: number;
+  monthName?: string;
   billYear: number;
   totalAmount: number;
   isActive: boolean;

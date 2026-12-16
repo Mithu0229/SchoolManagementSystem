@@ -17,10 +17,16 @@ public class GetAdmissionListQueryHandler : IHttpRequestHandler<GetAdmissionList
             if (!string.IsNullOrWhiteSpace(pagedRequest.Search))
             {
                 var search = pagedRequest.Search.Trim().ToLower();
-                query = query.Where(x => x.RollNo.ToLower().Contains(search) || x.Student.FullName.ToLower().Contains(search) || x.Student.StdCID.ToLower().Contains(search));
+                query = query.Where(x => x.RollNo.ToLower().Contains(search)
+                    || (x.Student.FullName != null && x.Student.FullName.ToLower().Contains(search))
+                    || x.Student.StdCID.ToLower().Contains(search)
+                    || (x.Teacher != null && x.Teacher.Name.ToLower().Contains(search)));
             }
             var totalRecord = await query.CountAsync(cancellationToken);
-            if (pagedRequest.Page > 0 && pagedRequest.PageSize > 0) query = query.Skip((pagedRequest.Page - 1) * pagedRequest.PageSize).Take(pagedRequest.PageSize);
+            // Stable order so paging never repeats/skips rows
+            query = query.OrderByDescending(x => x.AdmissionDate).ThenBy(x => x.Id);
+            // Page is 0-based (sent by the shared app-table: first page = 0)
+            if (pagedRequest.PageSize > 0) query = query.Skip(Math.Max(0, pagedRequest.Page) * pagedRequest.PageSize).Take(pagedRequest.PageSize);
             var items = await query.Select(x => new AdmissionResponse
             {
                 Id = x.Id,
