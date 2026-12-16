@@ -58,7 +58,14 @@ export class AdmissionService {
     return this.http.delete<ApiResponse<string>>(`${this.apiUrl}/delete-admission/${id}`);
   }
 
-  getStudentByStdCID(stdcid: string): Observable<ApiResponse<{ id: string; fullName: string }>> {
-    return this.http.get<ApiResponse<{ id: string; fullName: string }>>(`${this.apiUrl}/get-student-by-stdcid/${stdcid}`);
+  getStudentByStdCID(stdcid: string): Observable<ApiResponse<StudentByStdCID>> {
+    return this.http.get<ApiResponse<StudentByStdCID>>(`${this.apiUrl}/get-student-by-stdcid/${stdcid}`);
   }
+}
+
+export interface StudentByStdCID {
+  id: string;
+  fullName: string;
+  stdCID: string;
+  classId: string | null;
 }

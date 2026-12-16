@@ -15,6 +15,7 @@ import {
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { DropdownModule } from 'primeng/dropdown';
+import { CalendarModule } from 'primeng/calendar';
 import { DialogModule } from 'primeng/dialog';
 import { ToastModule } from 'primeng/toast';
 import { TagModule } from 'primeng/tag';
@@ -32,6 +33,7 @@ import { MessageService } from 'primeng/api';
     ButtonModule,
     InputTextModule,
     DropdownModule,
+    CalendarModule,
     DialogModule,
     ToastModule,
     TagModule,
@@ -110,7 +112,18 @@ export class StudentBillHistoryComponent implements OnInit {
       month: [null],
       year: [null],
       paymentStatus: [null],
+      fromDate: [null],
+      toDate: [null],
     });
+  }
+
+  /** Formats a Date as yyyy-MM-dd using local date parts (avoids UTC day shift). */
+  private toDateParam(date: Date | null): string | null {
+    if (!date) return null;
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
   }
 
   private initYearOptions() {
@@ -222,6 +235,14 @@ export class StudentBillHistoryComponent implements OnInit {
     if (formVal.year) {
       filters.push({ field: 'billyear', value: formVal.year });
     }
+    const fromDate = this.toDateParam(formVal.fromDate);
+    const toDate = this.toDateParam(formVal.toDate);
+    if (fromDate) {
+      filters.push({ field: 'fromdate', value: fromDate });
+    }
+    if (toDate) {
+      filters.push({ field: 'todate', value: toDate });
+    }
 
     const payload = {
       search: formVal.search || '',
@@ -261,6 +282,14 @@ export class StudentBillHistoryComponent implements OnInit {
       this.tableComponent.currentState.customFilters['paymentstatus'] =
         formVal.paymentStatus;
     }
+    const fromDate = this.toDateParam(formVal.fromDate);
+    const toDate = this.toDateParam(formVal.toDate);
+    if (fromDate) {
+      this.tableComponent.currentState.customFilters['fromdate'] = fromDate;
+    }
+    if (toDate) {
+      this.tableComponent.currentState.customFilters['todate'] = toDate;
+    }
 
     this.tableComponent.currentState.page = 0;
     this.tableComponent.loadData();
@@ -273,6 +302,8 @@ export class StudentBillHistoryComponent implements OnInit {
       month: null,
       year: null,
       paymentStatus: null,
+      fromDate: null,
+      toDate: null,
     });
 
     if (this.tableComponent) {
@@ -338,6 +369,7 @@ export class StudentBillHistoryComponent implements OnInit {
       <!DOCTYPE html>
       <html>
         <head>
+          <base href="${document.baseURI}">
           <title>Money Receipt - ${this.currentReceipt?.studentName || 'Student'}</title>
           ${stylesHtml}
           <style>
@@ -375,12 +407,27 @@ export class StudentBillHistoryComponent implements OnInit {
     `);
     doc.close();
 
-    setTimeout(() => {
-      iframe.contentWindow?.focus();
-      iframe.contentWindow?.print();
+    // Wait for images (pad header) to finish loading so they appear in the print/PDF
+    const images = Array.from(doc.images);
+    const imagesLoaded = Promise.all(
+      images.map((img) =>
+        img.complete
+          ? Promise.resolve()
+          : new Promise<void>((resolve) => {
+              img.onload = () => resolve();
+              img.onerror = () => resolve();
+            })
+      )
+    );
+
+    imagesLoaded.then(() => {
       setTimeout(() => {
-        document.body.removeChild(iframe);
-      }, 1000);
-    }, 300);
+        iframe.contentWindow?.focus();
+        iframe.contentWindow?.print();
+        setTimeout(() => {
+          document.body.removeChild(iframe);
+        }, 1000);
+      }, 300);
+    });
   }
 }

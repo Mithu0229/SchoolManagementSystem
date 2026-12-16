@@ -239,7 +239,7 @@ export class StudentListComponent implements OnInit {
     const payload = {
       search: student.stdCID,
       filters: [],
-      page: 1,
+      page: 0,
       pageSize: 100,
     };
 

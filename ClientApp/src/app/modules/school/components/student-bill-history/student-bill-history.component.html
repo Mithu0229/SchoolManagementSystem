@@ -89,7 +89,7 @@
   <!-- Filter & Search Toolbar -->
   <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 mb-6">
     <form [formGroup]="filterForm" (ngSubmit)="applyFilters()">
-      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3 items-end">
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3 items-end">
         <!-- Search Input -->
         <div class="col-span-1 sm:col-span-2">
           <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Search Keyword</label>
@@ -119,6 +119,22 @@
           <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Status</label>
           <p-dropdown [options]="statusOptions" formControlName="paymentStatus" optionLabel="label" optionValue="value"
             placeholder="All Statuses" styleClass="w-full text-sm"></p-dropdown>
+        </div>
+
+        <!-- Payment Date From -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Paid From</label>
+          <p-calendar formControlName="fromDate" dateFormat="dd/mm/yy" [showIcon]="true" [showButtonBar]="true"
+            [maxDate]="filterForm.value.toDate" appendTo="body" placeholder="From Date"
+            styleClass="w-full text-sm" inputStyleClass="w-full"></p-calendar>
+        </div>
+
+        <!-- Payment Date To -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Paid To</label>
+          <p-calendar formControlName="toDate" dateFormat="dd/mm/yy" [showIcon]="true" [showButtonBar]="true"
+            [minDate]="filterForm.value.fromDate" appendTo="body" placeholder="To Date"
+            styleClass="w-full text-sm" inputStyleClass="w-full"></p-calendar>
         </div>
 
         <!-- Action Buttons -->
@@ -155,19 +171,15 @@
 
         <!-- ==================== STUDENT COPY ==================== -->
         <div class="receipt-part receipt-copy mb-6">
-          <!-- Top Header -->
+          <!-- School Pad Header -->
+          <div class="border-b border-gray-300 pb-2 mb-4 text-center">
+            <img src="assets/Edugates_Pad_Header.jpg" alt="Edugates Header"
+              class="w-full h-auto max-h-32 object-contain mx-auto" />
+          </div>
+
+          <!-- Receipt Title Row -->
           <div class="flex justify-between items-center border-b-2 border-slate-300 pb-3 mb-3">
-            <div class="flex items-center gap-3">
-              <div class="receipt-header-logo">
-                EIS
-              </div>
-              <div>
-                <h1 class="text-2xl font-black text-blue-950 tracking-tight m-0">Edugates</h1>
-                <h2 class="text-base font-bold text-blue-900 m-0">Integrated School</h2>
-                <div class="text-xs text-slate-500 font-medium">Mirpur-2, Dhaka · Phone: +88 01841838391</div>
-              </div>
-            </div>
-            <div class="text-center">
+            <div class="text-left">
               <div class="receipt-title-pill">Money Receipt</div>
               <div class="mt-1">
                 <span class="receipt-copy-badge student-badge">Student Copy</span>
@@ -411,19 +423,15 @@
 
         <!-- ==================== OFFICE COPY ==================== -->
         <div class="receipt-part receipt-copy">
-          <!-- Top Header -->
+          <!-- School Pad Header -->
+          <div class="border-b border-gray-300 pb-2 mb-4 text-center">
+            <img src="assets/Edugates_Pad_Header.jpg" alt="Edugates Header"
+              class="w-full h-auto max-h-32 object-contain mx-auto" />
+          </div>
+
+          <!-- Receipt Title Row -->
           <div class="flex justify-between items-center border-b-2 border-slate-300 pb-3 mb-3">
-            <div class="flex items-center gap-3">
-              <div class="receipt-header-logo">
-                EIS
-              </div>
-              <div>
-                <h1 class="text-2xl font-black text-blue-950 tracking-tight m-0">Edugates</h1>
-                <h2 class="text-base font-bold text-blue-900 m-0">Integrated School</h2>
-                <div class="text-xs text-slate-500 font-medium">Mirpur-2, Dhaka · Phone: +88 01841838391</div>
-              </div>
-            </div>
-            <div class="text-center">
+            <div class="text-left">
               <div class="receipt-title-pill">Money Receipt</div>
               <div class="mt-1">
                 <span class="receipt-copy-badge office-badge">Office Copy</span>

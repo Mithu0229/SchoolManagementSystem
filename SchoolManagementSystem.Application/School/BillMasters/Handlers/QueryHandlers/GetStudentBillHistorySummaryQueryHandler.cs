@@ -4,6 +4,7 @@ using SchoolManagementSystem.Application.Common;
 using SchoolManagementSystem.Application.School.BillMasters.Models;
 using SchoolManagementSystem.Application.School.BillMasters.Queries;
 using SchoolManagementSystem.Domain.Enums;
+using System.Globalization;
 
 namespace SchoolManagementSystem.Application.School.BillMasters.Handlers.QueryHandlers;
 
@@ -41,6 +42,7 @@ public class GetStudentBillHistorySummaryQueryHandler : IHttpRequestHandler<GetS
                 b.BillYear,
                 b.VoucherNo,
                 b.TotalAmount,
+                b.PaymentDate,
                 PaidCash = cashQuery.Where(c => c.BillMasterId == b.Id).Sum(c => (decimal?)c.Debit) ?? 0m,
                 PaidBkash = bankQuery.Where(bk => bk.BillMasterId == b.Id && bk.TransactionType == TransactionType.Bkash).Sum(bk => (decimal?)bk.Debit) ?? 0m,
                 PaidBank = bankQuery.Where(bk => bk.BillMasterId == b.Id && bk.TransactionType == TransactionType.Bank).Sum(bk => (decimal?)bk.Debit) ?? 0m
@@ -83,6 +85,20 @@ public class GetStudentBillHistorySummaryQueryHandler : IHttpRequestHandler<GetS
                         case "year":
                             if (int.TryParse(valStr, out var yVal))
                                 query = query.Where(x => x.BillYear == yVal);
+                            break;
+                        case "fromdate":
+                            if (DateTime.TryParse(valStr, CultureInfo.InvariantCulture, DateTimeStyles.None, out var fromDate))
+                            {
+                                var from = fromDate.Date;
+                                query = query.Where(x => x.PaymentDate != null && x.PaymentDate >= from);
+                            }
+                            break;
+                        case "todate":
+                            if (DateTime.TryParse(valStr, CultureInfo.InvariantCulture, DateTimeStyles.None, out var toDate))
+                            {
+                                var toExclusive = toDate.Date.AddDays(1); // include the whole "to" day
+                                query = query.Where(x => x.PaymentDate != null && x.PaymentDate < toExclusive);
+                            }
                             break;
                     }
                 }

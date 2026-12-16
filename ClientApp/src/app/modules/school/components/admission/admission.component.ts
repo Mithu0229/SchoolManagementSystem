@@ -349,17 +349,23 @@ export class AdmissionComponent implements OnInit {
         this.isSearching = false;
         if (res.data) {
           this.foundStudent = res.data;
-          this.admissionForm.patchValue({ studentId: res.data.id });
+          this.admissionForm.patchValue({
+            studentId: res.data.id,
+            // Class the student applied for; keep the current choice if none stored
+            classId: res.data.classId || this.admissionForm.value.classId || EMPTY_GUID,
+            // Roll No is the verified Student ID
+            rollNo: res.data.stdCID || stdcid,
+          });
         } else {
           this.studentSearchError = 'Student not found.';
-          this.admissionForm.patchValue({ studentId: EMPTY_GUID });
+          this.admissionForm.patchValue({ studentId: EMPTY_GUID, rollNo: '' });
         }
       },
       error: () => {
         this.isSearching = false;
         this.studentSearchError = 'Student not found with this ID.';
         this.foundStudent = null;
-        this.admissionForm.patchValue({ studentId: EMPTY_GUID });
+        this.admissionForm.patchValue({ studentId: EMPTY_GUID, rollNo: '' });
       },
     });
   }

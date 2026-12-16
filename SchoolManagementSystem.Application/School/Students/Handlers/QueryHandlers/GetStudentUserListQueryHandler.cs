@@ -39,7 +39,8 @@ public class GetStudentUserListQueryHandler : IHttpRequestHandler<GetStudentUser
             if (!string.IsNullOrEmpty(request.PagedRequest.Search))
             {
                 var search = request.PagedRequest.Search.ToLower();
-                query = query.Where(x => x.FullName.ToLower().Contains(search) || 
+                query = query.Where(x => x.FullName.ToLower().Contains(search) || x.StudentEmail.ToLower().Contains(search) ||
+                                        x.StudentPhone.ToLower().Contains(search) ||
                                          x.StdCID.ToLower().Contains(search));
             }
 

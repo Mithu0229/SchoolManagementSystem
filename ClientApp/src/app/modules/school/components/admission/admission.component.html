@@ -155,8 +155,8 @@
             <div class="field flex flex-col">
               <label for="rollNo" class="block text-sm font-medium text-gray-700 mb-1">Roll No <span
                   class="text-red-500">*</span></label>
-              <input type="text" pInputText id="rollNo" formControlName="rollNo" placeholder="Enter Roll No"
-                class="w-full"
+              <input type="text" pInputText id="rollNo" formControlName="rollNo" readonly
+                placeholder="Set from Student ID on Verify" class="w-full bg-gray-100 cursor-not-allowed"
                 [ngClass]="{'ng-invalid ng-dirty': submitted && admissionForm.controls['rollNo'].invalid}" />
             </div>
 

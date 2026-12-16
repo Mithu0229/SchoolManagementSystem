@@ -94,6 +94,20 @@ public class GetStudentBillHistoryListQueryHandler : IHttpRequestHandler<GetStud
                             if (int.TryParse(valStr, out var yVal))
                                 query = query.Where(x => x.BillYear == yVal);
                             break;
+                        case "fromdate":
+                            if (DateTime.TryParse(valStr, CultureInfo.InvariantCulture, DateTimeStyles.None, out var fromDate))
+                            {
+                                var from = fromDate.Date;
+                                query = query.Where(x => x.PaymentDate != null && x.PaymentDate >= from);
+                            }
+                            break;
+                        case "todate":
+                            if (DateTime.TryParse(valStr, CultureInfo.InvariantCulture, DateTimeStyles.None, out var toDate))
+                            {
+                                var toExclusive = toDate.Date.AddDays(1); // include the whole "to" day
+                                query = query.Where(x => x.PaymentDate != null && x.PaymentDate < toExclusive);
+                            }
+                            break;
                         case "paymentstatus":
                             if (valStr.Equals("paid", StringComparison.OrdinalIgnoreCase))
                             {
@@ -130,14 +144,10 @@ public class GetStudentBillHistoryListQueryHandler : IHttpRequestHandler<GetStud
                 _ => isDesc ? query.OrderByDescending(x => x.CreatedDate) : query.OrderByDescending(x => x.CreatedDate)
             };
 
-            // Paging
-            if (pagedRequest.Page > 0 && pagedRequest.PageSize > 0)
+            // Paging - Page is 0-based (sent by the shared app-table: first page = 0)
+            if (pagedRequest.PageSize > 0)
             {
-                query = query.Skip((pagedRequest.Page - 1) * pagedRequest.PageSize).Take(pagedRequest.PageSize);
-            }
-            else if (pagedRequest.PageSize > 0)
-            {
-                query = query.Take(pagedRequest.PageSize);
+                query = query.Skip(Math.Max(0, pagedRequest.Page) * pagedRequest.PageSize).Take(pagedRequest.PageSize);
             }
 
             var rawItems = await query.ToListAsync(cancellationToken);

@@ -24,12 +24,12 @@ public class GetStudentByStdCIDQueryHandler : IHttpRequestHandler<GetStudentBySt
 
             var student = await _unitOfWork.StudentInfoRepository.GetAllNoneDeleted(false,true)
                 .Where(x => x.StdCID == request.StdCID)
-                .Select(x => new StudentByStdCIDResponse
+                .Select(x => new
                 {
-                    Id = x.Id,
-                    FullName = x.FullName,
-                    StdCID = x.StdCID
-
+                    x.Id,
+                    x.FullName,
+                    x.StdCID,
+                    x.ApplicationForClass
                 })
                 .FirstOrDefaultAsync(cancellationToken);
 
@@ -38,7 +38,16 @@ public class GetStudentByStdCIDQueryHandler : IHttpRequestHandler<GetStudentBySt
                 return Result.Fail<StudentByStdCIDResponse>(StatusCodes.Status404NotFound, "Student not found.");
             }
 
-            return Result.Success(student);
+            // ApplicationForClass stores the AcademicClass Id (from the class dropdown)
+            Guid? classId = Guid.TryParse(student.ApplicationForClass, out var parsedClassId) ? parsedClassId : null;
+
+            return Result.Success(new StudentByStdCIDResponse
+            {
+                Id = student.Id,
+                FullName = student.FullName,
+                StdCID = student.StdCID,
+                ClassId = classId
+            });
         }
         catch (Exception ex)
         {
