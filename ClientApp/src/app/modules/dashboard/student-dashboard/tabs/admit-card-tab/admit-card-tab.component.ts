@@ -187,6 +187,15 @@ export class AdmitCardTabComponent implements OnInit, OnDestroy {
   }
 
   previewCard(card: StudentAdmitCardDto): void {
+    if (!card.isEligible) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'Preview Restricted',
+        detail: `Cannot preview admit card. Unpaid due of ৳ ${card.dueAmount.toLocaleString()} must be cleared first.`,
+      });
+      return;
+    }
+
     this.previewExamType = card.examType;
     this.previewTitle = `${card.examName} - Admit Card Preview`;
 

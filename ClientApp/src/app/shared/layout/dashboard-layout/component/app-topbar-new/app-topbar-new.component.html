@@ -39,33 +39,194 @@
 </div>
 
 
+<!-- ==================== USER PROFILE DIALOG ==================== -->
+<p-dialog header="My Profile" [(visible)]="userProfileDialog" [modal]="true"
+    [style]="{ width: '560px', maxWidth: '95vw' }" styleClass="change-password-dialog" [closable]="true"
+    [closeOnEscape]="true" [draggable]="false" (onHide)="onProfileDialogHide()">
 
-<p-dialog header="User Profile" [(visible)]="userProfileDialog" [modal]="true" [style]="{ width: '400px' }"
-    [showHeader]="true" styleClass="change-password-dialog" [closable]="true" [closeOnEscape]="true">
-    <div class="password-form !pt-0">
-        <div class="form-header !my-0">{{ currentUser?.userLoginInfo?.userName }}</div>
-        <div class="flex gap-2 w-full mt-1" *ngIf="tenantName">
-            <label for="role">Tenant:</label>
-            <span>{{ tenantName }}</span>
+    <div class="profile-dialog">
+        <!-- Header card -->
+        <div class="profile-hero">
+            <div class="profile-avatar">{{ initials }}</div>
+            <div class="min-w-0">
+                <div class="profile-name">{{ profile?.fullName || currentUser?.userLoginInfo?.userName }}</div>
+                <div class="profile-email">{{ profile?.email || currentUser?.userLoginInfo?.userEmail }}</div>
+                <div class="flex flex-wrap gap-1 mt-2">
+                    <span class="profile-chip" *ngFor="let role of (profile?.roles?.length ? profile!.roles : roleList)">
+                        <i class="pi pi-shield"></i> {{ role }}
+                    </span>
+                    <span class="profile-chip"
+                        [ngClass]="(profile?.isActive ?? true) ? 'chip-active' : 'chip-inactive'">
+                        {{ (profile?.isActive ?? true) ? 'Active' : 'Inactive' }}
+                    </span>
+                </div>
+            </div>
         </div>
-        <div class="flex gap-2 w-full mt-1">
-            <label for="role">Role:</label>
-            <span>{{ roleNames }}</span>
+
+        <!-- Tabs -->
+        <div class="profile-tabs">
+            <button type="button" class="profile-tab" [class.active]="activeProfileTab === 'info'"
+                (click)="setProfileTab('info')">
+                <i class="pi pi-id-card"></i> Profile Info
+            </button>
+            <button type="button" class="profile-tab" [class.active]="activeProfileTab === 'password'"
+                (click)="setProfileTab('password')">
+                <i class="pi pi-lock"></i> Change Password
+            </button>
         </div>
-        <div class="flex gap-2 w-full mt-1">
-            <label for="role">Department:</label>
-            <span>{{ currentUser?.departmentName ?? 'Administrator' }}</span>
+
+        <!-- Loading -->
+        <div *ngIf="isLoadingProfile" class="py-8 text-center text-gray-500">
+            <i class="pi pi-spin pi-spinner text-2xl"></i>
+            <div class="mt-2 text-sm">Loading profile...</div>
         </div>
-        <div class="flex gap-2 w-full mt-1">
-            <label for="role">Email:</label>
-            <span>{{ currentUser?.userLoginInfo?.userEmail }}</span>
-        </div>
-        <div class="dialog-footer">
-            <button pButton label="Close" severity="secondary" (click)="userProfileDialog = false"></button>
-            <button pButton type="button" label="Update Profile" class="primary-button" (click)="updateProfile()"
-                *ngIf="isTenantAdmin"></button>
-            <button pButton type="button" label="Update Profile" class="primary-button"
-                (click)="updateStudentProfile()"></button>
-        </div>
+
+        <!-- ===== PROFILE INFO TAB ===== -->
+        <ng-container *ngIf="!isLoadingProfile && activeProfileTab === 'info'">
+            <!-- View mode -->
+            <div *ngIf="!isEditingProfile" class="profile-details">
+                <div class="detail-row"><span class="detail-label">First Name</span><span
+                        class="detail-value">{{ profile?.firstName || '-' }}</span></div>
+                <div class="detail-row"><span class="detail-label">Last Name</span><span
+                        class="detail-value">{{ profile?.lastName || '-' }}</span></div>
+                <div class="detail-row"><span class="detail-label">Email</span><span
+                        class="detail-value">{{ profile?.email || currentUser?.userLoginInfo?.userEmail || '-' }}</span>
+                </div>
+                <div class="detail-row"><span class="detail-label">Phone</span><span
+                        class="detail-value">{{ profile?.phoneNumber || '-' }}</span></div>
+                <div class="detail-row"><span class="detail-label">Address</span><span
+                        class="detail-value">{{ profile?.address || '-' }}</span></div>
+                <div class="detail-row" *ngIf="profile?.tenantName || tenantName"><span
+                        class="detail-label">Tenant</span><span class="detail-value">{{ profile?.tenantName ||
+                        tenantName }}</span></div>
+                <div class="detail-row"><span class="detail-label">User Type</span><span
+                        class="detail-value">{{ profile?.userTypeName || '-' }}</span></div>
+                <div class="detail-row"><span class="detail-label">Department</span><span
+                        class="detail-value">{{ currentUser?.departmentName ?? 'Administrator' }}</span></div>
+                <div class="detail-row" *ngIf="profile?.createdDate"><span class="detail-label">Member
+                        Since</span><span class="detail-value">{{ profile?.createdDate | date: 'dd MMM yyyy'
+                        }}</span></div>
+                <div class="detail-row" *ngIf="profile?.modifiedDate"><span class="detail-label">Last
+                        Updated</span><span class="detail-value">{{ profile?.modifiedDate | date: 'dd MMM yyyy, hh:mm a'
+                        }}</span></div>
+
+                <div class="dialog-footer">
+                    <button pButton type="button" label="Edit School Profile" icon="pi pi-building"
+                        severity="secondary" [outlined]="true" (click)="updateProfile()"
+                        *ngIf="isTenantAdmin"></button>
+                    <button pButton type="button" label="Update Student Info" icon="pi pi-user-edit"
+                        severity="secondary" [outlined]="true" (click)="updateStudentProfile()"
+                        *ngIf="hasStudentProfile"></button>
+                    <button pButton type="button" label="Edit My Info" icon="pi pi-pencil" class="primary-button"
+                        (click)="startEditProfile()" [disabled]="!profile"></button>
+                </div>
+            </div>
+
+            <!-- Edit mode -->
+            <form *ngIf="isEditingProfile" [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="profile-form">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="flex flex-col gap-1">
+                        <label for="pf-firstName">First Name <span class="text-red-500">*</span></label>
+                        <input pInputText id="pf-firstName" formControlName="firstName"
+                            [class.ng-invalid]="isProfileInvalid('firstName')"
+                            [class.ng-dirty]="isProfileInvalid('firstName')" />
+                        <small class="text-red-500" *ngIf="isProfileInvalid('firstName')">First name is required.</small>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label for="pf-lastName">Last Name <span class="text-red-500">*</span></label>
+                        <input pInputText id="pf-lastName" formControlName="lastName"
+                            [class.ng-invalid]="isProfileInvalid('lastName')"
+                            [class.ng-dirty]="isProfileInvalid('lastName')" />
+                        <small class="text-red-500" *ngIf="isProfileInvalid('lastName')">Last name is required.</small>
+                    </div>
+                    <div class="flex flex-col gap-1 sm:col-span-2">
+                        <label for="pf-email">Email (login)</label>
+                        <input pInputText id="pf-email" [value]="profile?.email" readonly
+                            class="bg-gray-100 cursor-not-allowed" />
+                        <small class="text-gray-500">Email is your login and can only be changed by an admin.</small>
+                    </div>
+                    <div class="flex flex-col gap-1 sm:col-span-2">
+                        <label for="pf-phone">Phone <span class="text-red-500">*</span></label>
+                        <input pInputText id="pf-phone" formControlName="phoneNumber"
+                            [class.ng-invalid]="isProfileInvalid('phoneNumber')"
+                            [class.ng-dirty]="isProfileInvalid('phoneNumber')" />
+                        <small class="text-red-500" *ngIf="isProfileInvalid('phoneNumber')">Phone number is
+                            required.</small>
+                    </div>
+                    <div class="flex flex-col gap-1 sm:col-span-2">
+                        <label for="pf-address">Address</label>
+                        <textarea pTextarea id="pf-address" formControlName="address" rows="2"
+                            class="p-inputtext w-full"></textarea>
+                    </div>
+                </div>
+
+                <div class="dialog-footer">
+                    <button pButton type="button" label="Cancel" severity="secondary"
+                        (click)="cancelEditProfile()" [disabled]="isSavingProfile"></button>
+                    <button pButton type="submit" label="Save Changes" icon="pi pi-check" class="primary-button"
+                        [loading]="isSavingProfile"></button>
+                </div>
+            </form>
+        </ng-container>
+
+        <!-- ===== CHANGE PASSWORD TAB ===== -->
+        <form *ngIf="!isLoadingProfile && activeProfileTab === 'password'" [formGroup]="changePasswordForm"
+            (ngSubmit)="submitChangePassword()" class="profile-form">
+            <div class="flex flex-col gap-3">
+                <div class="flex flex-col gap-1">
+                    <label for="cp-current">Current Password <span class="text-red-500">*</span></label>
+                    <div class="password-field">
+                        <input pInputText id="cp-current" formControlName="currentPassword"
+                            [type]="showPassword.current ? 'text' : 'password'" autocomplete="current-password"
+                            [class.ng-invalid]="isInvalid('currentPassword')"
+                            [class.ng-dirty]="isInvalid('currentPassword')" />
+                        <i class="pi" [ngClass]="showPassword.current ? 'pi-eye-slash' : 'pi-eye'"
+                            (click)="showPassword.current = !showPassword.current"></i>
+                    </div>
+                    <small class="text-red-500" *ngIf="isInvalid('currentPassword')">Current password is
+                        required.</small>
+                </div>
+
+                <div class="flex flex-col gap-1">
+                    <label for="cp-new">New Password <span class="text-red-500">*</span></label>
+                    <div class="password-field">
+                        <input pInputText id="cp-new" formControlName="newPassword"
+                            [type]="showPassword.new ? 'text' : 'password'" autocomplete="new-password"
+                            [class.ng-invalid]="isInvalid('newPassword')"
+                            [class.ng-dirty]="isInvalid('newPassword')" />
+                        <i class="pi" [ngClass]="showPassword.new ? 'pi-eye-slash' : 'pi-eye'"
+                            (click)="showPassword.new = !showPassword.new"></i>
+                    </div>
+                    <small class="text-red-500"
+                        *ngIf="isInvalid('newPassword') && changePasswordForm.get('newPassword')?.hasError('required')">New
+                        password is required.</small>
+                    <small class="text-red-500"
+                        *ngIf="isInvalid('newPassword') && changePasswordForm.get('newPassword')?.hasError('minlength')">Use
+                        at least {{ minPasswordLength }} characters.</small>
+                </div>
+
+                <div class="flex flex-col gap-1">
+                    <label for="cp-confirm">Confirm New Password <span class="text-red-500">*</span></label>
+                    <div class="password-field">
+                        <input pInputText id="cp-confirm" formControlName="confirmPassword"
+                            [type]="showPassword.confirm ? 'text' : 'password'" autocomplete="new-password"
+                            [class.ng-invalid]="isInvalid('confirmPassword') || passwordMismatch"
+                            [class.ng-dirty]="isInvalid('confirmPassword') || passwordMismatch" />
+                        <i class="pi" [ngClass]="showPassword.confirm ? 'pi-eye-slash' : 'pi-eye'"
+                            (click)="showPassword.confirm = !showPassword.confirm"></i>
+                    </div>
+                    <small class="text-red-500" *ngIf="isInvalid('confirmPassword')">Please confirm the new
+                        password.</small>
+                    <small class="text-red-500" *ngIf="passwordMismatch">Passwords do not match.</small>
+                </div>
+            </div>
+
+            <div class="dialog-footer">
+                <button pButton type="button" label="Clear" severity="secondary" (click)="resetPasswordForm()"
+                    [disabled]="isChangingPassword"></button>
+                <button pButton type="submit" label="Change Password" icon="pi pi-key" class="primary-button"
+                    [loading]="isChangingPassword"></button>
+            </div>
+        </form>
     </div>
 </p-dialog>

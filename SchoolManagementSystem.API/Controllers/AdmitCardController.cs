@@ -33,7 +33,8 @@ public class AdmitCardController : PublicBaseController
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(FileContentResult))]
     public async Task<IActionResult> PreviewAdmitCard(Guid studentId, string examType)
     {
-        var result = await Mediator.Send(new DownloadAdmitCardQuery(studentId, examType, IgnoreDueCheck: true));
+        // Same due rule as download: no preview while fees are due
+        var result = await Mediator.Send(new DownloadAdmitCardQuery(studentId, examType, IgnoreDueCheck: false));
         if (result.IsSuccess && result is IResult<AdmitCardPdfResponse> fileResult && fileResult.Data != null)
         {
             Response.Headers.Append("Content-Disposition", $"inline; filename=\"{fileResult.Data.FileName}\"");

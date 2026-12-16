@@ -351,7 +351,13 @@
     padding: 8px 10px;
     cursor: pointer;
 
-    &:hover { background: var(--sd-surface-alt, #f8fafc); }
+    &:hover:not(:disabled) { background: var(--sd-surface-alt, #f8fafc); }
+
+    &:disabled {
+      background: #e2e8f0;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
   }
 }
 
@@ -451,6 +457,12 @@
   &.preview {
     background: var(--sd-primary-soft, #eff6ff);
     color: var(--sd-primary-dark, #1d4ed8);
+
+    &:disabled {
+      background: #e2e8f0;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
   }
 
   &.secondary {

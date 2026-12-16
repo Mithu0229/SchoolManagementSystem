@@ -154,9 +154,10 @@
             <button
               type="button"
               class="btn-preview"
+              [disabled]="!card.isEligible"
               (click)="previewCard(card)"
-              title="Preview Admit Card">
-              <i class="pi pi-eye"></i>
+              [title]="card.isEligible ? 'Preview Admit Card' : 'Clear due of ৳ ' + card.dueAmount + ' to enable preview'">
+              <i class="pi" [ngClass]="card.isEligible ? 'pi-eye' : 'pi-lock'"></i>
               <span>Preview</span>
             </button>
           </div>
@@ -219,9 +220,10 @@
                     </button>
                     <button
                       class="action-btn preview"
+                      [disabled]="!row.isEligible"
                       (click)="previewCard(row)"
-                      title="Preview Admit Card">
-                      <i class="pi pi-eye"></i>
+                      [title]="row.isEligible ? 'Preview Admit Card' : 'Dues pending'">
+                      <i class="pi" [ngClass]="row.isEligible ? 'pi-eye' : 'pi-lock'"></i>
                     </button>
                   </div>
                 </td>
