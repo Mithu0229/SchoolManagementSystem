@@ -92,7 +92,14 @@
 
         <!-- Additional fields can be toggled based on transaction type like Bank or Bkash, but for simplicity shown here -->
         <div class="col-12 md:col-6 lg:col-4 flex flex-column gap-2 mb-3"
-          *ngIf="collectionForm.get('transactionType')?.value !== 1">
+          *ngIf="collectionForm.get('transactionType')?.value === 2">
+          <label for="bankName">Bank / Service Name</label>
+          <p-dropdown id="bankName" [options]="banks" formControlName="bankName" optionLabel="name" optionValue="name"
+            placeholder="Select Bank" [filter]="true" filterBy="name" styleClass="w-full"></p-dropdown>
+        </div>
+
+        <div class="col-12 md:col-6 lg:col-4 flex flex-column gap-2 mb-3"
+          *ngIf="collectionForm.get('transactionType')?.value === 3">
           <label for="bankName">Bank / Service Name</label>
           <input pInputText id="bankName" formControlName="bankName" />
         </div>

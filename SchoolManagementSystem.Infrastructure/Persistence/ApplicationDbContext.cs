@@ -44,6 +44,7 @@ namespace SchoolManagementSystem.Infrastructure.Persistence
         public DbSet<BkashTransaction> BkashTransactions { get; set; }
         public DbSet<CashBook> CashBooks { get; set; }
         public DbSet<BankBook> BankBooks { get; set; }
+        public DbSet<Bank> Banks { get; set; }
         public DbSet<Subject> Subjects { get; set; }
         public DbSet<ClassSubject> ClassSubjects { get; set; }
         public DbSet<GradingScale> GradingScales { get; set; }

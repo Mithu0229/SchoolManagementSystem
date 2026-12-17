@@ -31,6 +31,7 @@ import { BalanceSheetComponent } from './components/balance-sheet/balance-sheet.
 import { GradingScaleComponent } from './components/grading-scale/grading-scale.component';
 import { SubjectComponent } from './components/subject/subject.component';
 import { TeacherComponent } from './components/teacher/teacher.component';
+import { BankComponent } from './components/bank/bank.component';
 import { StudentMarkEntryComponent } from './components/student-mark-entry/student-mark-entry.component';
 
 import { AppLayout } from '../../shared/layout/dashboard-layout/component/app.layout';
@@ -190,6 +191,11 @@ const routes: Routes = [
         path: 'teacher',
         component: TeacherComponent,
         canActivate: [authGuard],
+      },
+      {
+        path: 'bank',
+        component: BankComponent,
+        //canActivate: [authGuard],
       },
       {
         path: 'exam-marks',

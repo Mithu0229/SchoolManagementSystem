@@ -25,6 +25,7 @@ using SchoolManagementSystem.Application.School.SMSHistories.Repositories;
 using SchoolManagementSystem.Application.School.BkashTransactions.Repositories;
 using SchoolManagementSystem.Application.School.CashBooks.Repositories;
 using SchoolManagementSystem.Application.School.BankBooks.Repositories;
+using SchoolManagementSystem.Application.School.Banks.Repositories;
 using SchoolManagementSystem.Application.School.Subjects.Repositories;
 using SchoolManagementSystem.Application.School.GradingScales.Repositories;
 using SchoolManagementSystem.Application.School.ExamMarks.Repositories;
@@ -74,6 +75,7 @@ public interface IUnitOfWork : IDisposable
     public IBkashTransactionRepository BkashTransactionRepository { get; }
     public ICashBookRepository CashBookRepository { get; }
     public IBankBookRepository BankBookRepository { get; }
+    public IBankRepository BankRepository { get; }
 
     public ISubjectRepository SubjectRepository { get; }
     public IClassSubjectRepository ClassSubjectRepository { get; }

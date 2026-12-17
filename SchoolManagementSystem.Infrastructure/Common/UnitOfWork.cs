@@ -29,6 +29,7 @@ using SchoolManagementSystem.Application.School.SMSHistories.Repositories;
 using SchoolManagementSystem.Application.School.BkashTransactions.Repositories;
 using SchoolManagementSystem.Application.School.CashBooks.Repositories;
 using SchoolManagementSystem.Application.School.BankBooks.Repositories;
+using SchoolManagementSystem.Application.School.Banks.Repositories;
 using SchoolManagementSystem.Application.School.Subjects.Repositories;
 using SchoolManagementSystem.Application.School.GradingScales.Repositories;
 using SchoolManagementSystem.Application.School.ExamMarks.Repositories;
@@ -402,6 +403,19 @@ namespace SchoolManagementSystem.Infrastructure.Common
                     this._teacherRepository = new TeacherRepository(_context, _currentUserService);
                 }
                 return _teacherRepository;
+            }
+        }
+
+        public IBankRepository _bankRepository;
+        public IBankRepository BankRepository
+        {
+            get
+            {
+                if (this._bankRepository == null)
+                {
+                    this._bankRepository = new BankRepository(_context, _currentUserService);
+                }
+                return _bankRepository;
             }
         }
 

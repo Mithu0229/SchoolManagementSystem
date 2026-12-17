@@ -22,6 +22,7 @@ import {
 } from '../../services/bill-master.service';
 
 import { FeeHeadService } from '../../services/fee-head.service';
+import { BankService } from '../../services/bank.service';
 import { EMPTY_GUID } from '../../../../core/constents';
 import { MoneyReceiptDialogComponent } from '../money-receipt-dialog/money-receipt-dialog.component';
 
@@ -49,6 +50,7 @@ export class MultiMonthBillCollectionComponent implements OnInit {
 
   unpaidBills: BillMasterResponse[] = [];
   feeHeads: any[] = [];
+  banks: any[] = [];
   studentName: string = '';
   studentId: string = '';
   totalDueAmount: number = 0;
@@ -74,6 +76,7 @@ export class MultiMonthBillCollectionComponent implements OnInit {
   private fb = inject(FormBuilder);
   private billMasterService = inject(BillMasterService);
   private feeHeadService = inject(FeeHeadService);
+  private bankService = inject(BankService);
   private messageService = inject(MessageService);
 
   ngOnInit() {
@@ -93,6 +96,11 @@ export class MultiMonthBillCollectionComponent implements OnInit {
     });
 
     this.loadFeeHeads();
+    this.loadBanks();
+
+    this.collectionForm.get('transactionType')?.valueChanges.subscribe(() => {
+      this.collectionForm.get('bankName')?.setValue('');
+    });
   }
 
   loadFeeHeads() {
@@ -100,6 +108,16 @@ export class MultiMonthBillCollectionComponent implements OnInit {
       next: (res) => {
         if (res.isSuccess) {
           this.feeHeads = res.data || [];
+        }
+      },
+    });
+  }
+
+  loadBanks() {
+    this.bankService.getBankDropdown().subscribe({
+      next: (res) => {
+        if (res.isSuccess) {
+          this.banks = res.data || [];
         }
       },
     });
