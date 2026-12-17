@@ -50,7 +50,10 @@ export class MultiMonthBillCollectionComponent implements OnInit {
   studentName: string = '';
   studentId: string = '';
   totalDueAmount: number = 0;
+  /** Due of the ticked months only. */
   baseDueAmount: number = 0;
+  /** Bills ticked for this collection. */
+  selectedBillIds = new Set<string>();
   isSearching: boolean = false;
   isSubmitting: boolean = false;
 
@@ -149,12 +152,9 @@ export class MultiMonthBillCollectionComponent implements OnInit {
           if (this.unpaidBills.length > 0) {
             this.studentId = this.unpaidBills[0].admissionId;
 
-            // Calculate base due amount by subtracting what was already partially paid
-            this.baseDueAmount = this.unpaidBills.reduce(
-              (sum, b) => sum + (b.totalAmount - b.partialAmount),
-              0,
-            );
-            this.calculateTotal(); // sets totalDueAmount and updates form
+            // All months start ticked; due is recalculated as they are (un)ticked
+            this.selectedBillIds = new Set(this.unpaidBills.map((b) => b.id));
+            this.recalculateSelectedDue();
 
             this.messageService.add({
               severity: 'success',
@@ -163,8 +163,8 @@ export class MultiMonthBillCollectionComponent implements OnInit {
             });
           } else {
             this.studentId = '';
-            this.baseDueAmount = 0;
-            this.calculateTotal();
+            this.selectedBillIds.clear();
+            this.recalculateSelectedDue();
             this.messageService.add({
               severity: 'info',
               summary: 'Info',
@@ -182,6 +182,48 @@ export class MultiMonthBillCollectionComponent implements OnInit {
         });
       },
     });
+  }
+
+  // ---------- Month selection ----------
+
+  isBillSelected(bill: BillMasterResponse): boolean {
+    return this.selectedBillIds.has(bill.id);
+  }
+
+  get allBillsSelected(): boolean {
+    return (
+      this.unpaidBills.length > 0 &&
+      this.selectedBillIds.size === this.unpaidBills.length
+    );
+  }
+
+  /** Some but not all months ticked (header checkbox shows a dash). */
+  get someBillsSelected(): boolean {
+    return (
+      this.selectedBillIds.size > 0 &&
+      this.selectedBillIds.size < this.unpaidBills.length
+    );
+  }
+
+  toggleBill(bill: BillMasterResponse, checked: boolean) {
+    if (checked) this.selectedBillIds.add(bill.id);
+    else this.selectedBillIds.delete(bill.id);
+    this.recalculateSelectedDue();
+  }
+
+  toggleAllBills(checked: boolean) {
+    this.selectedBillIds = checked
+      ? new Set(this.unpaidBills.map((b) => b.id))
+      : new Set<string>();
+    this.recalculateSelectedDue();
+  }
+
+  /** Due of ticked months (minus any partial payment), then refresh Collection Amount. */
+  private recalculateSelectedDue() {
+    this.baseDueAmount = this.unpaidBills
+      .filter((b) => this.selectedBillIds.has(b.id))
+      .reduce((sum, b) => sum + (b.totalAmount - (b.partialAmount || 0)), 0);
+    this.calculateTotal();
   }
 
   getMonthName(monthNum: number): string {
@@ -205,6 +247,18 @@ export class MultiMonthBillCollectionComponent implements OnInit {
   submitCollection() {
     if (this.collectionForm.invalid || this.unpaidBills.length === 0) return;
 
+    const selectedBills = this.unpaidBills.filter((b) =>
+      this.selectedBillIds.has(b.id),
+    );
+    if (selectedBills.length === 0) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'No month selected',
+        detail: 'Tick at least one month to collect.',
+      });
+      return;
+    }
+
     const amount = this.collectionForm.get('collectionAmount')?.value;
     if (amount <= 0) {
       this.messageService.add({
@@ -220,7 +274,7 @@ export class MultiMonthBillCollectionComponent implements OnInit {
 
     const request: MultiMonthBillCollectionRequest = {
       studentId: this.studentId,
-      billMasterIds: this.unpaidBills.map((b) => b.id),
+      billMasterIds: selectedBills.map((b) => b.id),
       collectionAmount: amount,
       transactionType: formVal.transactionType,
       bankName: formVal.bankName,
@@ -247,6 +301,7 @@ export class MultiMonthBillCollectionComponent implements OnInit {
           });
           this.viewReport(res.data.voucherNo);
           this.unpaidBills = []; // clear list
+          this.selectedBillIds.clear();
           this.searchForm.reset();
         } else {
           this.messageService.add({

@@ -17,6 +17,10 @@
     <table class="w-full text-left border-collapse mb-4">
       <thead>
         <tr>
+          <th class="border-bottom-1 p-2 w-3rem text-center">
+            <input type="checkbox" class="bill-check" title="Select all months" [checked]="allBillsSelected"
+              [indeterminate]="someBillsSelected" (change)="toggleAllBills($any($event.target).checked)" />
+          </th>
           <th class="border-bottom-1 p-2">Month</th>
           <th class="border-bottom-1 p-2">Year</th>
           <th class="border-bottom-1 p-2">Total Amount</th>
@@ -26,7 +30,12 @@
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let bill of unpaidBills">
+        <tr *ngFor="let bill of unpaidBills" [class.bill-row-selected]="isBillSelected(bill)">
+          <td class="border-bottom-1 p-2 text-center">
+            <input type="checkbox" class="bill-check" [checked]="isBillSelected(bill)"
+              [attr.aria-label]="'Select ' + getMonthName(bill.billMonth) + ' ' + bill.billYear"
+              (change)="toggleBill(bill, $any($event.target).checked)" />
+          </td>
           <td class="border-bottom-1 p-2">{{ getMonthName(bill.billMonth) }}</td>
           <td class="border-bottom-1 p-2">{{ bill.billYear }}</td>
           <td class="border-bottom-1 p-2">{{ bill.totalAmount | number:'1.2-2' }}</td>
@@ -40,8 +49,10 @@
       </tbody>
       <tfoot>
         <tr>
-          <th colspan="4" class="p-2 text-right">Base Due:</th>
-          <th class="p-2" colspan="2">{{ baseDueAmount | number:'1.2-2' }}</th>
+          <th colspan="5" class="p-2 text-right">
+            Selected Due ({{ selectedBillIds.size }} of {{ unpaidBills.length }} months):
+          </th>
+          <th class="p-2">{{ baseDueAmount | number:'1.2-2' }}</th>
         </tr>
       </tfoot>
     </table>
@@ -94,7 +105,7 @@
 
       <div class="flex justify-content-end mt-3">
         <p-button type="submit" label="Collect Payment" icon="pi pi-check" severity="success" [loading]="isSubmitting"
-          [disabled]="collectionForm.invalid"></p-button>
+          [disabled]="collectionForm.invalid || selectedBillIds.size === 0"></p-button>
       </div>
     </form>
   </div>
