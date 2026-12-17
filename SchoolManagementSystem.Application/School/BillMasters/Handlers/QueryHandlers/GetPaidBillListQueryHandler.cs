@@ -34,11 +34,6 @@ public class GetPaidBillListQueryHandler : IHttpRequestHandler<GetPaidBillListQu
             var totalRecord = await query.CountAsync(cancellationToken);
             query = query.OrderByDescending(x => x.CreatedDate);
 
-            if (pagedRequest.Page > 0 && pagedRequest.PageSize > 0)
-            {
-                query = query.Skip((pagedRequest.Page - 1) * pagedRequest.PageSize).Take(pagedRequest.PageSize);
-            }
-
             var rawItems = await query.Select(x => new
             {
                 x.Id,
@@ -51,7 +46,11 @@ public class GetPaidBillListQueryHandler : IHttpRequestHandler<GetPaidBillListQu
                 x.TotalAmount,
                 x.IsActive,
                 x.CreatedDate
-            }).ToListAsync(cancellationToken);
+            })
+                // "Month" column shows MonthName; sort it by the month number
+                .ApplySorting(string.Equals(pagedRequest.SortColumn, "MonthName", StringComparison.OrdinalIgnoreCase) ? "BillMonth" : pagedRequest.SortColumn, pagedRequest.SortDirection)
+                .ApplyPaging(pagedRequest)
+                .ToListAsync(cancellationToken);
 
             var monthNames = new[] { "", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
 

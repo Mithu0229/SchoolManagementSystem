@@ -162,12 +162,7 @@ public class SubjectHandlers :
             }
 
             var totalRecord = await query.CountAsync(cancellationToken);
-            if (pagedRequest.Page > 0 && pagedRequest.PageSize > 0)
-            {
-                query = query.Skip((pagedRequest.Page - 1) * pagedRequest.PageSize).Take(pagedRequest.PageSize);
-            }
-
-            var items = await query.OrderBy(x => x.SubjectName)
+            var items = await query.OrderBy(x => x.SubjectName) // default: by name
                 .Select(x => new SubjectResponse
                 {
                     Id = x.Id,
@@ -176,6 +171,8 @@ public class SubjectHandlers :
                     Description = x.Description,
                     IsActive = x.IsActive
                 })
+                .ApplySorting(pagedRequest.SortColumn, pagedRequest.SortDirection)
+                .ApplyPaging(pagedRequest)
                 .ToListAsync(cancellationToken);
 
             return Result.Success(new PagedResult<SubjectResponse>

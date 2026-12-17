@@ -37,10 +37,11 @@ public class GetBkashTransactionListQueryHandler : IHttpRequestHandler<GetBkashT
 
             var totalRecord = await query.CountAsync(cancellationToken);
 
-            if (pagedRequest.Page > 0 && pagedRequest.PageSize > 0) 
-                query = query.Skip((pagedRequest.Page - 1) * pagedRequest.PageSize).Take(pagedRequest.PageSize);
-
-            var items = await query.ToListAsync(cancellationToken);
+            var items = await query
+                .OrderByDescending(x => x.CreatedDate) // default: newest first
+                .ApplySorting(pagedRequest.SortColumn, pagedRequest.SortDirection)
+                .ApplyPaging(pagedRequest)
+                .ToListAsync(cancellationToken);
             var mappedItems = items.Adapt<List<BkashTransactionResponse>>();
 
             return Result.Success(new PagedResult<BkashTransactionResponse> { Items = mappedItems, TotalRecord = totalRecord, Page = pagedRequest.Page, PageSize = pagedRequest.PageSize });

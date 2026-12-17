@@ -28,7 +28,7 @@ public class GetPlotBookingListQueryHandler(IUnitOfWork unitOfWork) : IHttpReque
         }
         var total = await query.CountAsync(cancellationToken);
         query = query.OrderByDescending(x => x.SaleDate).ThenBy(x => x.ErcId);
-        if (paged.Page > 0 && paged.PageSize > 0) query = query.Skip((paged.Page - 1) * paged.PageSize).Take(paged.PageSize);
+        query = query.ApplySorting(paged.SortColumn, paged.SortDirection).ApplyPaging(paged);
         var items = (await query.Include(x => x.Plot).ToListAsync(cancellationToken)).Select(PlotMapping.ToResponse).ToList();
         return Result.Success(new PagedResult<PlotBookingResponse> { Items = items, TotalRecord = total, Page = paged.Page, PageSize = paged.PageSize });
     }

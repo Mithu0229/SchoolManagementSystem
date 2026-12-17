@@ -20,8 +20,12 @@ public class GetStudentGroupListQueryHandler : IHttpRequestHandler<GetStudentGro
                 query = query.Where(x => x.GroupName.ToLower().Contains(search) || (x.GroupDetails != null && x.GroupDetails.ToLower().Contains(search)));
             }
             var totalRecord = await query.CountAsync(cancellationToken);
-            if (pagedRequest.Page > 0 && pagedRequest.PageSize > 0) query = query.Skip((pagedRequest.Page - 1) * pagedRequest.PageSize).Take(pagedRequest.PageSize);
-            var items = await query.Select(x => new StudentGroupResponse { Id = x.Id, GroupName = x.GroupName, GroupDetails = x.GroupDetails, IsActive = x.IsActive }).ToListAsync(cancellationToken);
+            var items = await query
+                .OrderByDescending(x => x.CreatedDate) // default: newest first
+                .Select(x => new StudentGroupResponse { Id = x.Id, GroupName = x.GroupName, GroupDetails = x.GroupDetails, IsActive = x.IsActive })
+                .ApplySorting(pagedRequest.SortColumn, pagedRequest.SortDirection)
+                .ApplyPaging(pagedRequest)
+                .ToListAsync(cancellationToken);
             return Result.Success(new PagedResult<StudentGroupResponse> { Items = items, TotalRecord = totalRecord, Page = pagedRequest.Page, PageSize = pagedRequest.PageSize });
         }
         catch (Exception ex) { return Result.Fail<IList<StudentGroupResponse>>(StatusCodes.Status500InternalServerError, ex.Message); }

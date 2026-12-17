@@ -27,12 +27,10 @@ public class GetFinancialYearListQueryHandler : IHttpRequestHandler<GetFinancial
             }
 
             var totalRecord = await query.CountAsync(cancellationToken);
-            if (pagedRequest.Page > 0 && pagedRequest.PageSize > 0)
-            {
-                query = query.Skip((pagedRequest.Page - 1) * pagedRequest.PageSize).Take(pagedRequest.PageSize);
-            }
 
-            var items = await query.Select(x => new FinancialYearResponse
+            var items = await query
+                .OrderByDescending(x => x.CreatedDate) // default: newest first
+                .Select(x => new FinancialYearResponse
             {
                 Id = x.Id,
                 FinYearName = x.FinYearName,
@@ -42,7 +40,10 @@ public class GetFinancialYearListQueryHandler : IHttpRequestHandler<GetFinancial
                 Remarks = x.Remarks,
                 IsCurrent = x.IsCurrent,
                 IsActive = x.IsActive
-            }).ToListAsync(cancellationToken);
+            })
+                .ApplySorting(pagedRequest.SortColumn, pagedRequest.SortDirection)
+                .ApplyPaging(pagedRequest)
+                .ToListAsync(cancellationToken);
 
             var response = new PagedResult<FinancialYearResponse>
             {

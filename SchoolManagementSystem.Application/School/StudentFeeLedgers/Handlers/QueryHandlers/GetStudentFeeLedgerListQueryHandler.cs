@@ -20,8 +20,9 @@ public class GetStudentFeeLedgerListQueryHandler : IHttpRequestHandler<GetStuden
                 query = query.Where(x => x.Student.FullName.ToLower().Contains(search) || (x.MemoNo != null && x.MemoNo.ToLower().Contains(search)) || (x.VoucherCode != null && x.VoucherCode.ToLower().Contains(search)));
             }
             var totalRecord = await query.CountAsync(cancellationToken);
-            if (pagedRequest.Page > 0 && pagedRequest.PageSize > 0) query = query.Skip((pagedRequest.Page - 1) * pagedRequest.PageSize).Take(pagedRequest.PageSize);
-            var items = await query.Select(x => new StudentFeeLedgerResponse
+            var items = await query
+                .OrderByDescending(x => x.CreatedDate) // default: newest first
+                .Select(x => new StudentFeeLedgerResponse
             {
                 Id = x.Id,
                 EntryDate = x.EntryDate,
@@ -42,7 +43,10 @@ public class GetStudentFeeLedgerListQueryHandler : IHttpRequestHandler<GetStuden
                 Remarks = x.Remarks,
                 IsCancelled = x.IsCancelled,
                 IsActive = x.IsActive
-            }).ToListAsync(cancellationToken);
+            })
+                .ApplySorting(pagedRequest.SortColumn, pagedRequest.SortDirection)
+                .ApplyPaging(pagedRequest)
+                .ToListAsync(cancellationToken);
             return Result.Success(new PagedResult<StudentFeeLedgerResponse> { Items = items, TotalRecord = totalRecord, Page = pagedRequest.Page, PageSize = pagedRequest.PageSize });
         }
         catch (Exception ex) { return Result.Fail<IList<StudentFeeLedgerResponse>>(StatusCodes.Status500InternalServerError, ex.Message); }

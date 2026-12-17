@@ -52,7 +52,7 @@ export class StudentPaidBillsComponent implements OnInit {
     this.isSearching = true;
     const stdCID = this.searchForm.get('stdCID')?.value;
 
-    this.billMasterService.getPaidBillList({ search: stdCID, page: 1, pageSize: 1000 }).subscribe({
+    this.billMasterService.getPaidBillList({ search: stdCID, page: 0, pageSize: 1000 }).subscribe({
       next: (res) => {
         this.isSearching = false;
         if (res.isSuccess && res.data && res.data.items) {

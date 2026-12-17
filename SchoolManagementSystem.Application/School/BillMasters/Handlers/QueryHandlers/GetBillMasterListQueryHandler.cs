@@ -41,8 +41,6 @@ public class GetBillMasterListQueryHandler : IHttpRequestHandler<GetBillMasterLi
             }
             var totalRecord = await query.CountAsync(cancellationToken);
             query = query.OrderByDescending(x => x.CreatedDate);
-            // Page is 0-based (sent by the shared app-table: first page = 0)
-            if (pagedRequest.PageSize > 0) query = query.Skip(Math.Max(0, pagedRequest.Page) * pagedRequest.PageSize).Take(pagedRequest.PageSize);
             
             
             var items = await query.Select(x => new BillMasterResponse
@@ -58,7 +56,11 @@ public class GetBillMasterListQueryHandler : IHttpRequestHandler<GetBillMasterLi
                 PartialAmount = x.CollectionAmount,
                 IsPaid = x.IsPaid,
                 IsActive = x.IsActive
-            }).ToListAsync(cancellationToken);
+            })
+                // "Month" column shows MonthName; sort it by the month number
+                .ApplySorting(string.Equals(pagedRequest.SortColumn, "MonthName", StringComparison.OrdinalIgnoreCase) ? "BillMonth" : pagedRequest.SortColumn, pagedRequest.SortDirection)
+                .ApplyPaging(pagedRequest)
+                .ToListAsync(cancellationToken);
             return Result.Success(new PagedResult<BillMasterResponse> { Items = items, TotalRecord = totalRecord, Page = pagedRequest.Page, PageSize = pagedRequest.PageSize });
         }
         catch (Exception ex) { return Result.Fail<IList<BillMasterResponse>>(StatusCodes.Status500InternalServerError, ex.Message); }

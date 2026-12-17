@@ -18,13 +18,15 @@ public class GetPlotListQueryHandler(IUnitOfWork unitOfWork) : IHttpRequestHandl
         var bookings = unitOfWork.PlotBookingRepository.GetAllNoneDeleted();
         var total = await query.CountAsync(cancellationToken);
         query = query.OrderBy(x => x.ProjectName).ThenBy(x => x.BlockName).ThenBy(x => x.PlotNo);
-        if (paged.Page > 0 && paged.PageSize > 0) query = query.Skip((paged.Page - 1) * paged.PageSize).Take(paged.PageSize);
         var items = await query.Select(x => new PlotResponse
         {
             Id = x.Id, ProjectName = x.ProjectName, BlockName = x.BlockName, PlotNo = x.PlotNo,
             Katha = x.Katha, RatePerKatha = x.RatePerKatha, IsActive = x.IsActive,
             IsBooked = bookings.Any(b => b.PlotId == x.Id)
-        }).ToListAsync(cancellationToken);
+        })
+            .ApplySorting(paged.SortColumn, paged.SortDirection)
+            .ApplyPaging(paged)
+            .ToListAsync(cancellationToken);
         return Result.Success(new PagedResult<PlotResponse> { Items = items, TotalRecord = total, Page = paged.Page, PageSize = paged.PageSize });
     }
 }

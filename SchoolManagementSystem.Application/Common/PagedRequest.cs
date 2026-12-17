@@ -11,7 +11,7 @@ public class PagedRequest
 {
     public int Page { get; set; } = 0;
     public int PageSize { get; set; } = 0;
-    public string SortColumn { get; set; } = "Id";
+    public string SortColumn { get; set; } = "";
     public string SortDirection { get; set; } = "asc";
     public string? Search { get; set; }
     public List<Filter>? Filters { get; set; } = new List<Filter>();

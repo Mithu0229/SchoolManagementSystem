@@ -28,12 +28,10 @@ public class GetInstituteListQueryHandler : IHttpRequestHandler<GetInstituteList
             }
 
             var totalRecord = await query.CountAsync(cancellationToken);
-            if (pagedRequest.Page > 0 && pagedRequest.PageSize > 0)
-            {
-                query = query.Skip((pagedRequest.Page - 1) * pagedRequest.PageSize).Take(pagedRequest.PageSize);
-            }
 
-            var items = await query.Select(x => new InstituteResponse
+            var items = await query
+                .OrderByDescending(x => x.CreatedDate) // default: newest first
+                .Select(x => new InstituteResponse
             {
                 Id = x.Id,
                 InstituteName = x.InstituteName,
@@ -42,7 +40,10 @@ public class GetInstituteListQueryHandler : IHttpRequestHandler<GetInstituteList
                 Email = x.Email,
                 LogoPath = x.LogoPath,
                 IsActive = x.IsActive
-            }).ToListAsync(cancellationToken);
+            })
+                .ApplySorting(pagedRequest.SortColumn, pagedRequest.SortDirection)
+                .ApplyPaging(pagedRequest)
+                .ToListAsync(cancellationToken);
 
             var response = new PagedResult<InstituteResponse>
             {

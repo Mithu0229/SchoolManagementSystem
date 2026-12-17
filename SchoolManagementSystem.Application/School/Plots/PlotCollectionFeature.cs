@@ -17,13 +17,15 @@ public class GetPlotCollectionListQueryHandler(IUnitOfWork unitOfWork) : IHttpRe
         }
         var total = await query.CountAsync(cancellationToken);
         query = query.OrderByDescending(x => x.ReceiptDate).ThenByDescending(x => x.ReceiptNo);
-        if (paged.Page > 0 && paged.PageSize > 0) query = query.Skip((paged.Page - 1) * paged.PageSize).Take(paged.PageSize);
         var items = await query.Select(x => new PlotCollectionResponse
         {
             Id = x.Id, PlotBookingId = x.PlotBookingId, ReceiptNo = x.ReceiptNo, ReceiptDate = x.ReceiptDate,
             Amount = x.Amount, PaymentMode = x.PaymentMode, Remarks = x.Remarks, IsActive = x.IsActive,
             ErcId = x.PlotBooking!.ErcId, CustomerName = x.PlotBooking.CustomerName
-        }).ToListAsync(cancellationToken);
+        })
+            .ApplySorting(paged.SortColumn, paged.SortDirection)
+            .ApplyPaging(paged)
+            .ToListAsync(cancellationToken);
         return Result.Success(new PagedResult<PlotCollectionResponse> { Items = items, TotalRecord = total, Page = paged.Page, PageSize = paged.PageSize });
     }
 }

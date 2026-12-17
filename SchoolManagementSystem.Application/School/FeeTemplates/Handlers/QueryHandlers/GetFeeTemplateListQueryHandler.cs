@@ -20,8 +20,9 @@ public class GetFeeTemplateListQueryHandler : IHttpRequestHandler<GetFeeTemplate
                 query = query.Where(x => x.TemplateName.ToLower().Contains(search) || x.Class.ClassName.ToLower().Contains(search));
             }
             var totalRecord = await query.CountAsync(cancellationToken);
-            if (pagedRequest.Page > 0 && pagedRequest.PageSize > 0) query = query.Skip((pagedRequest.Page - 1) * pagedRequest.PageSize).Take(pagedRequest.PageSize);
-            var items = await query.Select(x => new FeeTemplateResponse
+            var items = await query
+                .OrderByDescending(x => x.CreatedDate) // default: newest first
+                .Select(x => new FeeTemplateResponse
             {
                 Id = x.Id,
                 TemplateName = x.TemplateName,
@@ -32,7 +33,10 @@ public class GetFeeTemplateListQueryHandler : IHttpRequestHandler<GetFeeTemplate
                 ShiftId = x.ShiftId,
                 ShiftName = x.Shift == null ? null : x.Shift.ShiftName,
                 IsActive = x.IsActive
-            }).ToListAsync(cancellationToken);
+            })
+                .ApplySorting(pagedRequest.SortColumn, pagedRequest.SortDirection)
+                .ApplyPaging(pagedRequest)
+                .ToListAsync(cancellationToken);
             return Result.Success(new PagedResult<FeeTemplateResponse> { Items = items, TotalRecord = totalRecord, Page = pagedRequest.Page, PageSize = pagedRequest.PageSize });
         }
         catch (Exception ex) { return Result.Fail<IList<FeeTemplateResponse>>(StatusCodes.Status500InternalServerError, ex.Message); }

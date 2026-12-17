@@ -73,7 +73,7 @@ export class SubjectComponent implements OnInit {
 
   loadSubjects(): void {
     this.loading = true;
-    this.subjectService.getSubjects({ page: 1, pageSize: 100 }).subscribe({
+    this.subjectService.getSubjects({ page: 0, pageSize: 100 }).subscribe({
       next: (res) => {
         this.loading = false;
         if (res.isSuccess && res.data) {

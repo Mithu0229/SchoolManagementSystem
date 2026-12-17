@@ -53,8 +53,11 @@ public class GetStudentUserListQueryHandler : IHttpRequestHandler<GetStudentUser
             //    .ToListAsync(cancellationToken);
 
             var totalRecord = await query.CountAsync(cancellationToken);
-            if (request.PagedRequest.Page > 0 && request.PagedRequest.PageSize > 0) query = query.Skip((request.PagedRequest.Page - 1) * request.PagedRequest.PageSize).Take(request.PagedRequest.PageSize);
-            var items = await query.ToListAsync(cancellationToken);
+            var items = await query
+                .OrderBy(x => x.FullName) // default: by name
+                .ApplySorting(request.PagedRequest.SortColumn, request.PagedRequest.SortDirection)
+                .ApplyPaging(request.PagedRequest)
+                .ToListAsync(cancellationToken);
             //return Result.Success(new PagedResult<StudentUserResponse> { Items = items, TotalRecord = totalRecord, Page = pagedRequest.Page, PageSize = pagedRequest.PageSize });
             return Result.Success(new PagedResult<StudentUserResponse> { Items = items, TotalRecord = totalCount, Page = request.PagedRequest.Page, PageSize = request.PagedRequest.PageSize });
         }

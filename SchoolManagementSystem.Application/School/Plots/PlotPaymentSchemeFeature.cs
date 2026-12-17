@@ -17,7 +17,7 @@ public class GetPlotPaymentSchemeListQueryHandler(IUnitOfWork unitOfWork) : IHtt
         }
         var total = await query.CountAsync(cancellationToken);
         query = query.OrderByDescending(x => x.EffectiveFrom);
-        if (paged.Page > 0 && paged.PageSize > 0) query = query.Skip((paged.Page - 1) * paged.PageSize).Take(paged.PageSize);
+        query = query.ApplySorting(paged.SortColumn, paged.SortDirection).ApplyPaging(paged);
         var items = (await query.ToListAsync(cancellationToken)).Adapt<List<PlotPaymentSchemeResponse>>();
         return Result.Success(new PagedResult<PlotPaymentSchemeResponse> { Items = items, TotalRecord = total, Page = paged.Page, PageSize = paged.PageSize });
     }

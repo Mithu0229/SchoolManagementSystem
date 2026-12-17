@@ -23,10 +23,8 @@ public class GetAdmissionListQueryHandler : IHttpRequestHandler<GetAdmissionList
                     || (x.Teacher != null && x.Teacher.Name.ToLower().Contains(search)));
             }
             var totalRecord = await query.CountAsync(cancellationToken);
-            // Stable order so paging never repeats/skips rows
+            // Default order: newest admissions first (a clicked column overrides it)
             query = query.OrderByDescending(x => x.AdmissionDate).ThenBy(x => x.Id);
-            // Page is 0-based (sent by the shared app-table: first page = 0)
-            if (pagedRequest.PageSize > 0) query = query.Skip(Math.Max(0, pagedRequest.Page) * pagedRequest.PageSize).Take(pagedRequest.PageSize);
             var items = await query.Select(x => new AdmissionResponse
             {
                 Id = x.Id,
@@ -52,7 +50,10 @@ public class GetAdmissionListQueryHandler : IHttpRequestHandler<GetAdmissionList
                 IsPassed = x.IsPassed,
                 IsCancelled = x.IsCancelled,
                 IsActive = x.IsActive
-            }).ToListAsync(cancellationToken);
+            })
+                .ApplySorting(pagedRequest.SortColumn, pagedRequest.SortDirection)
+                .ApplyPaging(pagedRequest)
+                .ToListAsync(cancellationToken);
             return Result.Success(new PagedResult<AdmissionResponse> { Items = items, TotalRecord = totalRecord, Page = pagedRequest.Page, PageSize = pagedRequest.PageSize });
         }
         catch (Exception ex) { return Result.Fail<IList<AdmissionResponse>>(StatusCodes.Status500InternalServerError, ex.Message); }
