@@ -21,6 +21,7 @@ import { ToastModule } from 'primeng/toast';
 import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 import { MessageService } from 'primeng/api';
+import { MoneyReceiptDialogComponent } from '../money-receipt-dialog/money-receipt-dialog.component';
 
 @Component({
   selector: 'app-student-bill-history',
@@ -38,6 +39,7 @@ import { MessageService } from 'primeng/api';
     ToastModule,
     TagModule,
     TooltipModule,
+    MoneyReceiptDialogComponent,
   ],
   providers: [MessageService],
   templateUrl: './student-bill-history.component.html',

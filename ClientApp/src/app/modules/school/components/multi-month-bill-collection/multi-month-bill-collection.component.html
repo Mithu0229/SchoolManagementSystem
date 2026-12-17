@@ -111,65 +111,7 @@
   </div>
 </div>
 
-<p-dialog header="Money Receipt" [(visible)]="reportDialog" [modal]="true" [style]="{width: '800px'}"
-  [breakpoints]="{'960px': '75vw', '640px': '100vw'}">
-  <div *ngIf="currentReceipt" id="print-section" class="p-4 bg-white text-900" style="font-family: monospace;">
-    <div class="text-center mb-4">
-      <h2 class="m-0">SCHOOL NAME PAYMENT RECEIPT</h2>
-    </div>
-
-    <div class="mb-3">
-      --------------------------------------------<br>
-      Receipt No : {{ currentReceipt.receiptNo }}<br>
-      Date : {{ currentReceipt.date }}<br>
-      Student : {{ currentReceipt.studentName }}<br>
-      Admission : {{ currentReceipt.admissionNo }}<br>
-      Class : {{ currentReceipt.className }}<br>
-      --------------------------------------------
-    </div>
-
-    <table style="width: 100%; text-align: left; border-collapse: collapse;">
-      <thead>
-        <tr>
-          <th>Month</th>
-          <th>Total</th>
-          <th>Collection</th>
-          <th>Due</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td colspan="4">--------------------------------------------</td>
-        </tr>
-        <tr *ngFor="let item of currentReceipt.details">
-          <td>{{ item.month }}</td>
-          <td>{{ item.total | number }}</td>
-          <td>{{ item.collection | number }}</td>
-          <td>{{ item.due | number }}</td>
-        </tr>
-        <tr>
-          <td colspan="4">--------------------------------------------</td>
-        </tr>
-      </tbody>
-    </table>
-
-    <div class="mt-3">
-      Total Amount : {{ currentReceipt.totalAmount | number }}<br>
-      Collection Amount : {{ currentReceipt.collectionAmount | number }}<br>
-      Due Amount : {{ currentReceipt.dueAmount | number }}<br>
-      Payment Method : {{ currentReceipt.paymentMethod }}<br>
-      Transaction Type : {{ currentReceipt.transactionType }}<br>
-      --------------------------------------------<br>
-      Thank You<br>
-      --------------------------------------------
-    </div>
-  </div>
-
-  <ng-template pTemplate="footer">
-    <p-button label="Close" icon="pi pi-times" (click)="hideReportDialog()" severity="secondary"></p-button>
-    <p-button label="Print" icon="pi pi-print" (click)="printReport()"></p-button>
-  </ng-template>
-</p-dialog>
+<app-money-receipt-dialog [(visible)]="reportDialog" [receipt]="currentReceipt"></app-money-receipt-dialog>
 
 <p-toast></p-toast>
 

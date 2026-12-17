@@ -18,11 +18,12 @@ import {
   BillMasterService,
   BillMasterResponse,
   MultiMonthBillCollectionRequest,
-  MultiMonthMoneyReceiptResponse,
+  MoneyReceiptResponse,
 } from '../../services/bill-master.service';
 
 import { FeeHeadService } from '../../services/fee-head.service';
 import { EMPTY_GUID } from '../../../../core/constents';
+import { MoneyReceiptDialogComponent } from '../money-receipt-dialog/money-receipt-dialog.component';
 
 @Component({
   selector: 'app-multi-month-bill-collection',
@@ -36,6 +37,7 @@ import { EMPTY_GUID } from '../../../../core/constents';
     InputNumberModule,
     DropdownModule,
     ToastModule,
+    MoneyReceiptDialogComponent,
   ],
   providers: [MessageService],
   templateUrl: './multi-month-bill-collection.component.html',
@@ -58,7 +60,7 @@ export class MultiMonthBillCollectionComponent implements OnInit {
   isSubmitting: boolean = false;
 
   reportDialog: boolean = false;
-  currentReceipt: MultiMonthMoneyReceiptResponse | null = null;
+  currentReceipt: MoneyReceiptResponse | null = null;
 
   singleReportDialog: boolean = false;
   currentSingleReceipt: any = null;
@@ -290,6 +292,8 @@ export class MultiMonthBillCollectionComponent implements OnInit {
       })),
     };
 
+    const collectedStdCID = this.searchForm.get('stdCID')?.value;
+
     this.billMasterService.processMultiMonthBill(request).subscribe({
       next: (res) => {
         this.isSubmitting = false;
@@ -299,7 +303,7 @@ export class MultiMonthBillCollectionComponent implements OnInit {
             summary: 'Success',
             detail: res.notificationMessage || 'Bills collected successfully.',
           });
-          this.viewReport(res.data.voucherNo);
+          this.viewReport(res.data.voucherNo, collectedStdCID);
           this.unpaidBills = []; // clear list
           this.selectedBillIds.clear();
           this.searchForm.reset();
@@ -325,26 +329,26 @@ export class MultiMonthBillCollectionComponent implements OnInit {
     });
   }
 
-  viewReport(voucherNo: string) {
-    this.billMasterService.getMultiMonthMoneyReceipt(voucherNo).subscribe({
+  viewReport(voucherNo: string, stdCID?: string) {
+    this.billMasterService.getVoucherMoneyReceipt(voucherNo, stdCID).subscribe({
       next: (res) => {
         if (res.isSuccess && res.data) {
           this.currentReceipt = res.data;
           this.reportDialog = true;
         } else {
-          // this.messageService.add({
-          //   severity: 'error',
-          //   summary: 'Error',
-          //   detail: 'Failed to load receipt.',
-          // });
+          this.messageService.add({
+            severity: 'warn',
+            summary: 'Notice',
+            detail: res.notificationMessage || 'No receipt details available for this voucher.',
+          });
         }
       },
       error: () => {
-        // this.messageService.add({
-        //   severity: 'error',
-        //   summary: 'Error',
-        //   detail: 'Failed to load receipt.',
-        // });
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to load voucher receipt details.',
+        });
       },
     });
   }
