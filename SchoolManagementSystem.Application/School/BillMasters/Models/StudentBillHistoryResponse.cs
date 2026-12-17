@@ -11,6 +11,7 @@ public class StudentBillHistoryResponse
     public string MonthName { get; set; } = string.Empty;
     public int BillYear { get; set; }
     public string? VoucherNo { get; set; }
+    public int BillCount { get; set; }
     public decimal TotalAmount { get; set; }
     public decimal TotalPaidAmount { get; set; }
     public decimal TotalDueAmount { get; set; }

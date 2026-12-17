@@ -49,6 +49,10 @@ public class BillMasterController : ProtectedBaseController
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(MoneyReceiptResponse))]
     public async Task<IResult> GetMoneyReceipt(Guid id) => await Mediator.Send(new GetMoneyReceiptQuery(id));
 
+    [HttpGet("get-voucher-money-receipt")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(MoneyReceiptResponse))]
+    public async Task<IResult> GetVoucherMoneyReceipt([FromQuery] string voucherNo, [FromQuery] string? stdCID = null) => await Mediator.Send(new GetVoucherMoneyReceiptQuery(voucherNo, stdCID));
+
     [HttpGet("get-multi-month-money-receipt/{voucherNo}")]
     [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(MultiMonthMoneyReceiptResponse))]
     public async Task<IResult> GetMultiMonthMoneyReceipt(string voucherNo) => await Mediator.Send(new GetMultiMonthMoneyReceiptQuery(voucherNo));

@@ -96,7 +96,7 @@
           <span class="p-input-icon-left w-full">
             <i class="pi pi-search text-slate-400"></i>
             <input pInputText type="text" formControlName="search" class="w-full text-sm"
-              placeholder="Student Name, StdCID, Month..." />
+              placeholder="Voucher No, Student Name, StdCID..." />
           </span>
         </div>
 
@@ -153,10 +153,9 @@
     <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
       <div class="flex items-center gap-2">
         <i class="pi pi-list text-slate-500"></i>
-        <h2 class="text-base font-bold text-slate-800 m-0">Bill & Collection History Records</h2>
+        <h2 class="text-base font-bold text-slate-800 m-0">Paid Voucher History Records</h2>
       </div>
-      <span class="text-xs font-medium text-slate-400">Amounts sourced directly from CashBook, BankBook &
-        BillMaster</span>
+      <span class="text-xs font-medium text-slate-400">One row per paid voucher (VoucherNo + StdCID)</span>
     </div>
 
     <app-table [apiUrl]="apiUrl" [columns]="columns" [config]="tableConfig">

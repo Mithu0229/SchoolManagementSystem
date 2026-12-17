@@ -87,7 +87,6 @@ export class StudentBillHistoryComponent implements OnInit {
     { label: 'All Statuses', value: null },
     { label: 'Fully Paid', value: 'paid' },
     { label: 'Partially Paid', value: 'partial' },
-    { label: 'Due / Unpaid', value: 'unpaid' },
   ];
 
   // Receipt Dialog
@@ -137,6 +136,11 @@ export class StudentBillHistoryComponent implements OnInit {
   initializeColumns(): void {
     this.columns = [
       {
+        field: 'voucherNo',
+        header: 'Voucher No',
+        sortable: true,
+      },
+      {
         field: 'studentName',
         header: 'Student Name',
         sortable: true,
@@ -148,13 +152,14 @@ export class StudentBillHistoryComponent implements OnInit {
       },
       {
         field: 'monthName',
-        header: 'Month',
-        sortable: true,
+        header: 'Months / Period',
+        sortable: false,
       },
       {
-        field: 'billYear',
-        header: 'Year',
+        field: 'billCount',
+        header: 'Bills',
         sortable: true,
+        dataType: 'number',
       },
       {
         field: 'totalAmount',
@@ -203,7 +208,7 @@ export class StudentBillHistoryComponent implements OnInit {
         actions: [
           {
             label: 'Receipt',
-            icon: 'pi pi-file-pdf',
+            icon: 'pi pi-file',
             callback: (row: StudentBillHistoryResponse) => this.viewReceipt(row),
             visible: (row: StudentBillHistoryResponse) => row.totalPaidAmount > 0,
           },
@@ -217,8 +222,8 @@ export class StudentBillHistoryComponent implements OnInit {
       pageSize: 10,
       pageSizeOptions: [10, 25, 50, 100],
       showSearch: true,
-      searchPlaceholder: 'Search by Student Name, StdCID, Month, Year...',
-      emptyMessage: 'No student bill history records found.',
+      searchPlaceholder: 'Search by Voucher No, Student Name, StdCID, Month, Year...',
+      emptyMessage: 'No paid voucher records found.',
       showCreateButton: false,
       showCheckboxColumn: false,
     };
@@ -313,7 +318,11 @@ export class StudentBillHistoryComponent implements OnInit {
   }
 
   viewReceipt(bill: StudentBillHistoryResponse) {
-    this.billMasterService.getMoneyReceipt(bill.id).subscribe({
+    const receiptObs = bill.voucherNo
+      ? this.billMasterService.getVoucherMoneyReceipt(bill.voucherNo, bill.stdCID)
+      : this.billMasterService.getMoneyReceipt(bill.id);
+
+    receiptObs.subscribe({
       next: (res) => {
         if (res.isSuccess && res.data) {
           this.currentReceipt = res.data;
@@ -322,7 +331,7 @@ export class StudentBillHistoryComponent implements OnInit {
           this.messageService.add({
             severity: 'warn',
             summary: 'Notice',
-            detail: res.notificationMessage || 'No receipt details available for this bill.',
+            detail: res.notificationMessage || 'No receipt details available for this voucher.',
           });
         }
       },
@@ -330,7 +339,7 @@ export class StudentBillHistoryComponent implements OnInit {
         this.messageService.add({
           severity: 'error',
           summary: 'Error',
-          detail: 'Failed to load receipt details.',
+          detail: 'Failed to load voucher receipt details.',
         });
       },
     });

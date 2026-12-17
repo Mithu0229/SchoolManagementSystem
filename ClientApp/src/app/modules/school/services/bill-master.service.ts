@@ -88,6 +88,7 @@ export interface StudentBillHistoryResponse {
   monthName: string;
   billYear: number;
   voucherNo?: string;
+  billCount?: number;
   totalAmount: number;
   totalPaidAmount: number;
   totalDueAmount: number;
@@ -239,6 +240,20 @@ export class BillMasterService {
   getMoneyReceipt(id: string): Observable<ApiResponse<MoneyReceiptResponse>> {
     return this.http.get<ApiResponse<MoneyReceiptResponse>>(
       `${this.apiUrl}/get-money-receipt/${id}`,
+    );
+  }
+
+  getVoucherMoneyReceipt(
+    voucherNo: string,
+    stdCID?: string,
+  ): Observable<ApiResponse<MoneyReceiptResponse>> {
+    const params: Record<string, string> = { voucherNo };
+    if (stdCID && stdCID !== 'N/A') {
+      params['stdCID'] = stdCID;
+    }
+    return this.http.get<ApiResponse<MoneyReceiptResponse>>(
+      `${this.apiUrl}/get-voucher-money-receipt`,
+      { params },
     );
   }
 
