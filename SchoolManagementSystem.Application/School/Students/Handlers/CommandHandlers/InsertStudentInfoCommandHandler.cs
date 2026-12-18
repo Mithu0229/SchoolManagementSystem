@@ -87,12 +87,27 @@ public class InsertStudentInfoCommandHandler : IHttpRequestHandler<InsertStudent
             //        nextNumber = lastNumber + 1;
             //    }
             //}
-            studentInfo.StdCID = DateTime.Now.ToString("yyyyMMddHHmmss");
-            // Keep incrementing until the code is unique (several students can be saved within
-            // the same second, e.g. during Excel bulk import).
+            var datePrefix = DateTime.Now.ToString("yyyyMMdd");
+            var existingTodayCodes = await _unitOfWork.StudentInfoRepository.GetAllNoneDeleted(true, true)
+                .Where(x => x.StdCID != null && x.StdCID.StartsWith(datePrefix) && x.StdCID.Length == datePrefix.Length + 2)
+                .Select(x => x.StdCID!)
+                .ToListAsync(cancellationToken);
+
+            int nextSerial = 1;
+            foreach (var code in existingTodayCodes)
+            {
+                if (int.TryParse(code.Substring(datePrefix.Length), out int seq) && seq >= nextSerial)
+                {
+                    nextSerial = seq + 1;
+                }
+            }
+
+            studentInfo.StdCID = $"{datePrefix}{nextSerial:D2}";
+            // Keep incrementing until the code is unique (e.g. concurrent saves or Excel bulk import).
             while (await _unitOfWork.StudentInfoRepository.GetAllNoneDeleted(true, true).AnyAsync(x => x.StdCID == studentInfo.StdCID, cancellationToken))
             {
-                studentInfo.StdCID = (Convert.ToInt64(studentInfo.StdCID) + 1).ToString();
+                nextSerial++;
+                studentInfo.StdCID = $"{datePrefix}{nextSerial:D2}";
             }
             studentInfo.IsActive = false;
             await _unitOfWork.StudentInfoRepository.AddAsync(studentInfo);

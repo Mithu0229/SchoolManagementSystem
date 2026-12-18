@@ -179,6 +179,18 @@ namespace SchoolManagementSystem.API.Controllers
         [HttpGet("get-student-dropdown")]
         public async Task<IResult> GetStudentDropdown() => await Mediator.Send(new GetStudentDropdownQuery());
 
+        [HttpGet("get-student-application-pdf/{studentId}")]
+        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(FileContentResult))]
+        public async Task<IActionResult> GetStudentApplicationPdf(Guid studentId)
+        {
+            var result = await Mediator.Send(new GetStudentApplicationPdfQuery(studentId));
+            if (result.IsSuccess && result is IResult<StudentApplicationPdfResponse> pdfResult && pdfResult.Data != null)
+            {
+                return File(pdfResult.Data.Content, pdfResult.Data.ContentType);
+            }
+            return NotFound(result);
+        }
+
         /// <summary>
         /// Downloads the sample Excel containing exactly the fields required by save-student.
         /// </summary>

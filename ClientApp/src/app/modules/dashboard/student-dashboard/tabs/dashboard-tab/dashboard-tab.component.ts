@@ -66,7 +66,7 @@ export class DashboardTabComponent implements OnInit {
   student: any = {};
 
   profileFields: StudentProfileField[] = [
-    { label: 'DOB', value: '11/Feb/2015', key: 'dateOfBirth' },
+    { label: 'DOB', value: '', key: 'dateOfBirth' },
     { label: 'Student ID', value: '', key: 'stdCID' },
     { label: 'Class', value: '', key: 'classFor' },
     { label: 'Section', value: '', key: 'section' },
@@ -295,7 +295,9 @@ export class DashboardTabComponent implements OnInit {
           this.isEditing = false;
         } else {
           this.toastService.error(
-            res.notificationMessage || res.errors?.[0] || 'Your profile was not saved.',
+            res.notificationMessage ||
+              res.errors?.[0] ||
+              'Your profile was not saved.',
           );
         }
       },

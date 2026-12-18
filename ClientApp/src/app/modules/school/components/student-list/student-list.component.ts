@@ -1,5 +1,6 @@
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule, TitleCasePipe, DecimalPipe } from '@angular/common';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { BillMasterService } from '../../services/bill-master.service';
 import {
   StudentExcelService,
@@ -74,6 +75,13 @@ export class StudentListComponent implements OnInit {
   reportDialog: boolean = false;
   currentReceipt: any = null;
 
+  applicationPdfDialog: boolean = false;
+  applicationPdfSafeUrl: SafeResourceUrl | null = null;
+  applicationPdfBlobUrl: string | null = null;
+  applicationPdfTitle: string = 'Student Application PDF';
+  applicationPdfFileName: string = 'StudentApplication.pdf';
+  loadingApplicationPdf: boolean = false;
+
   @ViewChild('fileUpload') fileUpload!: ElementRef<HTMLInputElement>;
   excelUploading: boolean = false;
   excelErrorDialog: boolean = false;
@@ -88,6 +96,7 @@ export class StudentListComponent implements OnInit {
     private messageService: MessageService,
     private billMasterService: BillMasterService,
     private excelService: StudentExcelService,
+    private sanitizer: DomSanitizer,
   ) {
     this.studentForm = this.fb.group({
       studentId: [null, Validators.required],
@@ -136,6 +145,12 @@ export class StudentListComponent implements OnInit {
           label: 'Summary Report',
           icon: 'pi pi-file',
           callback: (row: any) => this.viewSummaryReport(row),
+          visible: () => true,
+        },
+        {
+          label: 'Application PDF',
+          icon: 'pi pi-file-pdf',
+          callback: (row: any) => this.viewApplicationPdf(row),
           visible: () => true,
         },
       ],
@@ -495,5 +510,72 @@ export class StudentListComponent implements OnInit {
   closeExcelErrorDialog() {
     this.excelErrorDialog = false;
     this.excelErrors = [];
+  }
+
+  viewApplicationPdf(student: any) {
+    if (!student?.studentId) return;
+
+    this.loadingApplicationPdf = true;
+    this.applicationPdfTitle = `Admission Application - ${student.fullName || student.stdCID || 'Student'}`;
+    this.applicationPdfFileName = `StudentApplication_${student.stdCID || student.studentId}.pdf`;
+
+    if (this.applicationPdfBlobUrl) {
+      window.URL.revokeObjectURL(this.applicationPdfBlobUrl);
+      this.applicationPdfBlobUrl = null;
+    }
+    this.applicationPdfSafeUrl = null;
+    this.applicationPdfDialog = true;
+
+    this.http
+      .get(`/StudentInfo/get-student-application-pdf/${student.studentId}`, {
+        responseType: 'blob',
+      })
+      .subscribe({
+        next: (blob: Blob) => {
+          this.loadingApplicationPdf = false;
+          this.applicationPdfBlobUrl = window.URL.createObjectURL(blob);
+          this.applicationPdfSafeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
+            this.applicationPdfBlobUrl,
+          );
+        },
+        error: () => {
+          this.loadingApplicationPdf = false;
+          this.applicationPdfDialog = false;
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Failed to load student application PDF.',
+          });
+        },
+      });
+  }
+
+  hideApplicationPdfDialog() {
+    this.applicationPdfDialog = false;
+    if (this.applicationPdfBlobUrl) {
+      window.URL.revokeObjectURL(this.applicationPdfBlobUrl);
+      this.applicationPdfBlobUrl = null;
+    }
+    this.applicationPdfSafeUrl = null;
+  }
+
+  printApplicationPdf() {
+    const iframe = document.getElementById(
+      'student-application-pdf-frame',
+    ) as HTMLIFrameElement | null;
+    if (iframe?.contentWindow) {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+    }
+  }
+
+  downloadApplicationPdf() {
+    if (!this.applicationPdfBlobUrl) return;
+    const a = document.createElement('a');
+    a.href = this.applicationPdfBlobUrl;
+    a.download = this.applicationPdfFileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
   }
 }

@@ -105,7 +105,7 @@ public static class StudentApplicationPdfBuilder
                 row.RelativeItem().Column(col =>
                 {
                     col.Item().Text("SUBMITTED ON").FontSize(8).FontColor(Colors.Grey.Medium);
-                    col.Item().Text(DateTime.Now.ToString("MMM dd, yyyy - h:mm tt")).Bold();
+                    col.Item().Text(student.CreatedDate.ToString("MMM dd, yyyy - h:mm tt")).Bold();
                 });
             });
 
@@ -121,6 +121,7 @@ public static class StudentApplicationPdfBuilder
                 {
                     col.Item().PaddingBottom(5).Text("STUDENT INFORMATION").FontSize(9).Bold().FontColor(Colors.Grey.Medium);
                     AddDetailRow(col, "Full Name", student.FullName);
+                    AddDetailRow(col, "Student Code", student.StdCID);
                     AddDetailRow(col, "Gender", student.Gender == 1 ? "Male" : (student.Gender == 2 ? "Female" : "Other"));
                     AddDetailRow(col, "Date of Birth", student.DateOfBirth == default ? "-" : student.DateOfBirth.ToString("dd MMM yyyy"));
                     AddDetailRow(col, "Blood Group", student.BloodGroup);
