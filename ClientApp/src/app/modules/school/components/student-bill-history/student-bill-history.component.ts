@@ -89,6 +89,7 @@ export class StudentBillHistoryComponent implements OnInit {
     { label: 'All Statuses', value: null },
     { label: 'Fully Paid', value: 'paid' },
     { label: 'Partially Paid', value: 'partial' },
+    { label: 'Due / Unpaid', value: 'unpaid' },
   ];
 
   // Receipt Dialog
@@ -225,7 +226,7 @@ export class StudentBillHistoryComponent implements OnInit {
       pageSizeOptions: [10, 25, 50, 100],
       showSearch: true,
       searchPlaceholder: 'Search by Voucher No, Student Name, StdCID, Month, Year...',
-      emptyMessage: 'No paid voucher records found.',
+      emptyMessage: 'No student bill history records found.',
       showCreateButton: false,
       showCheckboxColumn: false,
     };

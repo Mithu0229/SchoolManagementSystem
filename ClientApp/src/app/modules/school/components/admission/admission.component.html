@@ -9,9 +9,9 @@
   </div>
 
   <!-- Dialog Section -->
-  [style]="{width: '750px', height: '88vh', maxHeight: '92vh'}"
-  [header]="isEditMode ? 'Edit Admission Profile' : 'New Student Admission'" [modal]="true"
-  styleClass="p-fluid rounded-2xl overflow-hidden shadow-2xl border-0" contentStyleClass="bg-gray-50/50 p-6">
+  <p-dialog [(visible)]="admissionDialog" [style]="{width: '750px', height: '88vh', maxHeight: '92vh'}"
+    [header]="isEditMode ? 'Edit Admission Profile' : 'New Student Admission'" [modal]="true"
+    styleClass="p-fluid rounded-2xl overflow-hidden shadow-2xl border-0" contentStyleClass="bg-gray-50/50 p-6">
 
   <ng-template pTemplate="content">
     <form [formGroup]="admissionForm" class="py-2 space-y-6">

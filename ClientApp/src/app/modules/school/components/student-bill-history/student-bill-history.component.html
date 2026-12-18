@@ -1,4 +1,4 @@
-﻿<div class="student-bill-history-container p-4 sm:p-6 lg:p-8 min-h-screen bg-slate-50">
+<div class="student-bill-history-container p-4 sm:p-6 lg:p-8 min-h-screen bg-slate-50">
   <p-toast></p-toast>
 
   <!-- Page Header -->
@@ -153,9 +153,9 @@
     <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
       <div class="flex items-center gap-2">
         <i class="pi pi-list text-slate-500"></i>
-        <h2 class="text-base font-bold text-slate-800 m-0">Paid Voucher History Records</h2>
+        <h2 class="text-base font-bold text-slate-800 m-0">Bill & Collection History Records</h2>
       </div>
-      <span class="text-xs font-medium text-slate-400">One row per paid voucher (VoucherNo + StdCID)</span>
+      <span class="text-xs font-medium text-slate-400">Paid bills grouped by voucher (VoucherNo + StdCID) and due bills</span>
     </div>
 
     <app-table [apiUrl]="apiUrl" [columns]="columns" [config]="tableConfig">

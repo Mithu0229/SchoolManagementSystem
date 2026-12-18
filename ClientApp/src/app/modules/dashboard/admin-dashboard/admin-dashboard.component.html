@@ -11,7 +11,7 @@
                 <i class="pi" [ngClass]="isLoading() ? 'pi-spin pi-spinner' : 'pi-refresh'"></i>
                 <span class="text-sm font-medium">{{ isLoading() ? 'Refreshing...' : 'Refresh Data' }}</span>
             </button>
-            <a routerLink="/application/admission"
+            <a routerLink="/school/admission"
                 class="bg-[#046492] text-white px-4 py-2 rounded-xl shadow-sm hover:bg-[#034d70] transition flex items-center gap-2 text-decoration-none">
                 <i class="pi pi-user-plus"></i>
                 <span class="text-sm font-medium">New Admission</span>
@@ -22,8 +22,10 @@
     <!-- Stat Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <!-- Card 1: Total Students -->
-        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center gap-4 hover:shadow-md transition">
-            <div class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xl shrink-0">
+        <div
+            class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center gap-4 hover:shadow-md transition">
+            <div
+                class="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xl shrink-0">
                 <i class="pi pi-users"></i>
             </div>
             <div class="flex-1">
@@ -36,10 +38,12 @@
                 </h3>
             </div>
         </div>
-        
+
         <!-- Card 2: Revenue Collected -->
-        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center gap-4 hover:shadow-md transition">
-            <div class="w-12 h-12 rounded-full bg-green-50 text-green-600 flex items-center justify-center text-xl shrink-0">
+        <div
+            class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center gap-4 hover:shadow-md transition">
+            <div
+                class="w-12 h-12 rounded-full bg-green-50 text-green-600 flex items-center justify-center text-xl shrink-0">
                 <i class="pi pi-dollar"></i>
             </div>
             <div class="flex-1">
@@ -52,10 +56,12 @@
                 </h3>
             </div>
         </div>
-        
+
         <!-- Card 3: Total Admissions -->
-        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center gap-4 hover:shadow-md transition">
-            <div class="w-12 h-12 rounded-full bg-orange-50 text-orange-600 flex items-center justify-center text-xl shrink-0">
+        <div
+            class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center gap-4 hover:shadow-md transition">
+            <div
+                class="w-12 h-12 rounded-full bg-orange-50 text-orange-600 flex items-center justify-center text-xl shrink-0">
                 <i class="pi pi-id-card"></i>
             </div>
             <div class="flex-1">
@@ -68,10 +74,12 @@
                 </h3>
             </div>
         </div>
-        
+
         <!-- Card 4: Total Staff -->
-        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center gap-4 hover:shadow-md transition">
-            <div class="w-12 h-12 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center text-xl shrink-0">
+        <div
+            class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center gap-4 hover:shadow-md transition">
+            <div
+                class="w-12 h-12 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center text-xl shrink-0">
                 <i class="pi pi-briefcase"></i>
             </div>
             <div class="flex-1">
@@ -95,7 +103,8 @@
                     <h3 class="text-lg font-semibold text-gray-800">Revenue & Dues Overview</h3>
                     <p class="text-xs text-gray-400 mt-0.5">Monthly fee collections and pending amounts</p>
                 </div>
-                <button (click)="loadDashboardStats()" class="text-gray-400 hover:text-gray-600 transition" title="Refresh">
+                <button (click)="loadDashboardStats()" class="text-gray-400 hover:text-gray-600 transition"
+                    title="Refresh">
                     <i class="pi pi-sync"></i>
                 </button>
             </div>
@@ -126,9 +135,10 @@
                 <h3 class="text-lg font-semibold text-gray-800">Recent Admissions</h3>
                 <p class="text-xs text-gray-400 mt-0.5">Latest students admitted to the institution</p>
             </div>
-            <a routerLink="/application/admission" class="text-sm text-[#046492] font-medium hover:underline transition">View All Admissions</a>
+            <a routerLink="/school/admission" class="text-sm text-[#046492] font-medium hover:underline transition">View
+                All Admissions</a>
         </div>
-        
+
         <div *ngIf="isLoading()" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <div *ngFor="let i of [1, 2, 3]" class="p-4 rounded-xl border border-gray-100 bg-gray-50/50">
                 <p-skeleton width="80%" height="1.25rem"></p-skeleton>
@@ -152,7 +162,9 @@
                             {{ item.status }}
                         </span>
                     </div>
-                    <p class="text-xs text-gray-500 mt-1">Class: <span class="font-medium text-gray-700">{{ item.className }}</span> | Roll: <span class="font-medium text-gray-700">{{ item.rollNo }}</span></p>
+                    <p class="text-xs text-gray-500 mt-1">Class: <span class="font-medium text-gray-700">{{
+                            item.className }}</span> | Roll: <span class="font-medium text-gray-700">{{ item.rollNo
+                            }}</span></p>
                     <p class="text-xs text-gray-400 mt-1 flex items-center gap-1">
                         <i class="pi pi-calendar text-[10px]"></i>
                         {{ item.admissionDate | date:'mediumDate' }}

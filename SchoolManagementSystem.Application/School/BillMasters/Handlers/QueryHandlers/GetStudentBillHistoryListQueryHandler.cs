@@ -29,8 +29,7 @@ public class GetStudentBillHistoryListQueryHandler : IHttpRequestHandler<GetStud
             var bankQuery = _unitOfWork.BankBookRepository.GetAllNoneDeleted(false, true)
                 .Where(b => b.Debit > 0);
 
-            var billsQuery = _unitOfWork.BillMasterRepository.GetAllNoneDeleted(false, true)
-                .Where(b => b.VoucherNo != null || b.VoucherNo != "" || b.VoucherNo == null);
+            var billsQuery = _unitOfWork.BillMasterRepository.GetAllNoneDeleted(false, true);
 
             var query = billsQuery.Select(b => new
             {
@@ -41,7 +40,7 @@ public class GetStudentBillHistoryListQueryHandler : IHttpRequestHandler<GetStud
                 StdCID = b.Admission != null && b.Admission.Student != null ? (b.Admission.Student.StdCID ?? "") : "",
                 b.BillMonth,
                 b.BillYear,
-                VoucherNo = b.VoucherNo!,
+                VoucherNo = b.VoucherNo ?? "",
                 b.TotalAmount,
                 b.CollectionAmount,
                 b.IsPaid,
@@ -53,10 +52,7 @@ public class GetStudentBillHistoryListQueryHandler : IHttpRequestHandler<GetStud
                 BankTrxDate = bankQuery.Where(bk => bk.BillMasterId == b.Id).Max(bk => (DateTime?)bk.TransactionDate),
                 b.PaymentDate,
                 b.CreatedDate
-            })
-            .Where(x => (x.TotalPaidCashAmount + x.TotalPaidBkashAmount + x.TotalPaidBankAmount) > 0
-                || x.CollectionAmount > 0
-                || x.IsPaid);
+            });
 
             // Search filter
             if (!string.IsNullOrWhiteSpace(pagedRequest.Search))
@@ -121,10 +117,20 @@ public class GetStudentBillHistoryListQueryHandler : IHttpRequestHandler<GetStud
             var monthNames = new[] { "", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
 
             var groupedItems = rawBills
-                .GroupBy(x => new
+                .GroupBy(x =>
                 {
-                    VoucherNo = x.VoucherNo.Trim(),
-                    StdCID = x.StdCID.Trim()
+                    bool hasPayment = (x.TotalPaidCashAmount + x.TotalPaidBkashAmount + x.TotalPaidBankAmount) > 0
+                        || x.CollectionAmount > 0
+                        || x.IsPaid;
+                    string groupKey = hasPayment && !string.IsNullOrWhiteSpace(x.VoucherNo)
+                        ? x.VoucherNo.Trim()
+                        : x.Id.ToString();
+                    return new
+                    {
+                        GroupKey = groupKey,
+                        StdCID = x.StdCID.Trim(),
+                        HasPayment = hasPayment
+                    };
                 })
                 .Select(g =>
                 {
@@ -162,7 +168,9 @@ public class GetStudentBillHistoryListQueryHandler : IHttpRequestHandler<GetStud
                     else
                         trxDate = maxCashTrx ?? maxBankTrx ?? maxPaymentDate;
 
-                    string status = totalAmount == 0 || totalDue <= 0 ? "Paid" : "Partial";
+                    string status = totalAmount == 0
+                        ? "Paid"
+                        : (ledgerPaid <= 0 ? "Unpaid" : (totalDue <= 0 ? "Paid" : "Partial"));
 
                     var periodLabels = ordered
                         .Select(x =>
@@ -183,7 +191,7 @@ public class GetStudentBillHistoryListQueryHandler : IHttpRequestHandler<GetStud
                         BillMonth = first.BillMonth,
                         MonthName = string.Join(", ", periodLabels),
                         BillYear = first.BillYear,
-                        VoucherNo = g.Key.VoucherNo,
+                        VoucherNo = g.Key.HasPayment && !string.IsNullOrWhiteSpace(first.VoucherNo) ? first.VoucherNo.Trim() : null,
                         BillCount = ordered.Count,
                         TotalAmount = totalAmount,
                         TotalPaidAmount = ledgerPaid,
