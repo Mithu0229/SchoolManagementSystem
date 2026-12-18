@@ -195,6 +195,9 @@ namespace SchoolManagementSystem.Infrastructure.Migrations
                         .HasColumnType("datetime2")
                         .HasColumnOrder(102);
 
+                    b.Property<DateTime?>("EffectiveDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<Guid?>("GroupId")
                         .HasColumnType("uniqueidentifier");
 

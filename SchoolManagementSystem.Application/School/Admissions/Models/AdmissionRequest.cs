@@ -4,6 +4,7 @@ public class AdmissionRequest
 {
     public Guid Id { get; set; }
     public DateTime AdmissionDate { get; set; }
+    public DateTime? EffectiveDate { get; set; }
     public Guid StudentId { get; set; }
     public Guid BranchId { get; set; }
     public Guid AcademicSessionId { get; set; }

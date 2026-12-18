@@ -5,6 +5,7 @@ namespace SchoolManagementSystem.Domain.Entities;
 public class Admission : AuditableEntity
 {
     public DateTime AdmissionDate { get; set; }
+    public DateTime? EffectiveDate { get; set; }
 
     public Guid StudentId { get; set; }
     public Guid BranchId { get; set; }

@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, ViewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, formatDate } from '@angular/common';
 import {
   FormBuilder,
   FormGroup,
@@ -98,6 +98,7 @@ export class AdmissionComponent implements OnInit {
     this.admissionForm = this.fb.group({
       id: [''],
       admissionDate: [new Date(), Validators.required],
+      effectiveDate: [new Date(), Validators.required],
       studentId: [EMPTY_GUID, Validators.required],
       branchId: [EMPTY_GUID, Validators.required],
       academicSessionId: [EMPTY_GUID, Validators.required],
@@ -207,6 +208,7 @@ export class AdmissionComponent implements OnInit {
   openNew() {
     this.admissionForm.reset({
       admissionDate: new Date(),
+      effectiveDate: new Date(),
       studentId: EMPTY_GUID,
       branchId: EMPTY_GUID,
       academicSessionId: EMPTY_GUID,
@@ -232,6 +234,9 @@ export class AdmissionComponent implements OnInit {
       ...admission,
       admissionDate: admission.admissionDate
         ? new Date(admission.admissionDate)
+        : null,
+      effectiveDate: admission.effectiveDate
+        ? new Date(admission.effectiveDate)
         : null,
     });
     this.isEditMode = true;
@@ -283,9 +288,17 @@ export class AdmissionComponent implements OnInit {
     }
 
     const formValue = this.admissionForm.value;
+    const toLocalDateString = (val: any): string | null => {
+      if (!val) return null;
+      const d = new Date(val);
+      return isNaN(d.getTime()) ? null : formatDate(d, 'yyyy-MM-dd', 'en-US');
+    };
+
     const payload: Admission = {
       ...formValue,
       id: formValue.id || EMPTY_GUID,
+      admissionDate: toLocalDateString(formValue.admissionDate) || formValue.admissionDate,
+      effectiveDate: toLocalDateString(formValue.effectiveDate),
     };
 
     if (this.isEditMode) {

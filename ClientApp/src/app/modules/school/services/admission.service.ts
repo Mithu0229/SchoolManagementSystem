@@ -6,6 +6,7 @@ import { ApiResponse } from '../../../core/models/api-response';
 export interface Admission {
   id?: string;
   admissionDate: string | Date;
+  effectiveDate?: string | Date | null;
   studentId: string;
   branchId: string;
   academicSessionId: string;

@@ -22,6 +22,7 @@ public class UpdateAdmissionCommandHandler : IHttpRequestHandler<UpdateAdmission
                 .FirstOrDefaultAsync(cancellationToken);
             if (duplicate is not null) return Result.Fail(StatusCodes.Status409Conflict, "Admission roll already exists!");
             entity.AdmissionDate = request.Admission.AdmissionDate;
+            entity.EffectiveDate = request.Admission.EffectiveDate;
             entity.StudentId = request.Admission.StudentId;
             entity.BranchId = request.Admission.BranchId;
             entity.AcademicSessionId = request.Admission.AcademicSessionId;

@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, formatDate } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { ToastService } from '../../../../../core/services/toast.service';
 import { ActivatedRoute } from '@angular/router';
@@ -215,7 +215,14 @@ export class DashboardTabComponent implements OnInit {
         data[field.key] !== undefined &&
         data[field.key] !== null
       ) {
-        return { ...field, value: String(data[field.key]) };
+        let value = String(data[field.key]);
+        if (field.key === 'dateOfBirth' && value) {
+          const parsed = new Date(value);
+          if (!isNaN(parsed.getTime())) {
+            value = formatDate(parsed, 'dd MMM yyyy', 'en-US');
+          }
+        }
+        return { ...field, value };
       }
       return field;
     });
@@ -296,8 +303,8 @@ export class DashboardTabComponent implements OnInit {
         } else {
           this.toastService.error(
             res.notificationMessage ||
-              res.errors?.[0] ||
-              'Your profile was not saved.',
+            res.errors?.[0] ||
+            'Your profile was not saved.',
           );
         }
       },

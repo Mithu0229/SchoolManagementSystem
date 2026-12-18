@@ -10,6 +10,7 @@ public class AdmissionConfiguration : AuditableEntityConfiguration<Admission>
         base.Configure(entityTypeBuilder);
 
         entityTypeBuilder.Property(x => x.AdmissionDate).IsRequired();
+        entityTypeBuilder.Property(x => x.EffectiveDate).IsRequired(false);
         entityTypeBuilder.Property(x => x.StudentId).IsRequired();
         entityTypeBuilder.Property(x => x.BranchId).IsRequired();
         entityTypeBuilder.Property(x => x.AcademicSessionId).IsRequired();

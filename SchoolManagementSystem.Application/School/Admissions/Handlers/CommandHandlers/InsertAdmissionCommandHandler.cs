@@ -39,9 +39,10 @@ public class InsertAdmissionCommandHandler : IHttpRequestHandler<InsertAdmission
                     return Result.Fail<AdmissionResponse>(StatusCodes.Status404NotFound, "Academic session not found");
                 }
 
-                // entry bill for every month from academic session FromDate to ToDate
+                // entry bill for every month from EffectiveDate (or academic session FromDate) to ToDate
                 var now = DateTime.Now;
-                var monthCursor = new DateTime(accademicSession.FromDate.Year, accademicSession.FromDate.Month, 1);
+                var startDate = request.Admission.EffectiveDate ?? accademicSession.FromDate;
+                var monthCursor = new DateTime(startDate.Year, startDate.Month, 1);
                 var lastMonth = new DateTime(accademicSession.ToDate.Year, accademicSession.ToDate.Month, 1);
                 int voucherSeq = 0;
 

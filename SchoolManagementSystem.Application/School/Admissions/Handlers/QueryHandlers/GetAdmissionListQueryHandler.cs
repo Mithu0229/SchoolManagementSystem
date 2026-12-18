@@ -29,6 +29,7 @@ public class GetAdmissionListQueryHandler : IHttpRequestHandler<GetAdmissionList
             {
                 Id = x.Id,
                 AdmissionDate = x.AdmissionDate,
+                EffectiveDate = x.EffectiveDate,
                 StdCID = x.Student.StdCID,
                 StudentId = x.StudentId,
                 StudentName = x.Student.FullName,
