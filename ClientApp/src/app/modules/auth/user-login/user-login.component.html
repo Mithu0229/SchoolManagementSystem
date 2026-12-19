@@ -24,12 +24,12 @@
                         <i class="pi pi-envelope form-label-icon"></i> User Name
                     </label>
                     <div class="input-wrapper">
-                        <input id="email" type="text" pInputText formControlName="email" placeholder="Enter your email"
-                            [ngClass]="{ 'p-invalid': isInvalid('email') }" class="w-full custom-input"
-                            autocomplete="email" />
+                        <input id="email" type="text" pInputText formControlName="email"
+                            placeholder="Enter your username" [ngClass]="{ 'p-invalid': isInvalid('email') }"
+                            class="w-full custom-input" autocomplete="email" />
                     </div>
                     <app-error-message *ngIf="isInvalid('email')"
-                        message="Please enter a valid email address"></app-error-message>
+                        message="Please enter a valid username"></app-error-message>
                 </div>
 
                 <div class="form-group">

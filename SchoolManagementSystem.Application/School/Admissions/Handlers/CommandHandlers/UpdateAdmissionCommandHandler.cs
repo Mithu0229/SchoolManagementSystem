@@ -36,6 +36,26 @@ public class UpdateAdmissionCommandHandler : IHttpRequestHandler<UpdateAdmission
             entity.IsCancelled = request.Admission.IsCancelled;
             entity.IsActive = request.Admission.IsActive;
             await _unitOfWork.AdmissionRepository.UpdateAsync(entity);
+
+            // Apply a changed monthly fee to bills nothing has been collected on yet
+            if (request.Admission.MonthlyFeeAmount > 0)
+            {
+                var monthlyFeeHeadId = new Guid("28A6E032-647D-40DC-B31D-0754FDE086E8");
+                var unpaidBills = await _unitOfWork.BillMasterRepository.GetAllNoneDeleted()
+                    .Include(x => x.Details)
+                    .Where(x => x.AdmissionId == entity.Id && !x.IsPaid && x.CollectionAmount == 0)
+                    .ToListAsync(cancellationToken);
+                foreach (var bill in unpaidBills)
+                {
+                    var activeDetails = bill.Details.Where(d => !d.IsDeleted).ToList();
+                    var monthlyDetails = activeDetails.Where(d => d.FeeHeadId == monthlyFeeHeadId).ToList();
+                    if (monthlyDetails.Count == 0 || monthlyDetails.All(d => d.Amount == request.Admission.MonthlyFeeAmount)) continue;
+                    foreach (var detail in monthlyDetails) detail.Amount = request.Admission.MonthlyFeeAmount;
+                    bill.TotalAmount = activeDetails.Sum(d => d.Amount);
+                    await _unitOfWork.BillMasterRepository.UpdateAsync(bill);
+                }
+            }
+
             await _unitOfWork.CommitAsync(cancellationToken);
             return Result.Success(entity.Adapt<AdmissionResponse>(), "Admission " + AlertMessage.UpdateMessage);
         }

@@ -13,11 +13,14 @@ public class GetAdmissionByIdQueryHandler : IHttpRequestHandler<GetAdmissionById
         try
         {
             if (request.Id == Guid.Empty) return Result.Fail<AdmissionResponse>(StatusCodes.Status406NotAcceptable);
+            var monthlyFeeHeadId = new Guid("28A6E032-647D-40DC-B31D-0754FDE086E8");
+            var bills = _unitOfWork.BillMasterRepository.GetAllNoneDeleted(true);
             var response = await _unitOfWork.AdmissionRepository.GetAllNoneDeleted(true).Where(x => x.Id == request.Id).Select(x => new AdmissionResponse
             {
                 Id = x.Id,
                 StdCID = x.Student.StdCID,
                 AdmissionDate = x.AdmissionDate,
+                EffectiveDate = x.EffectiveDate,
                 StudentId = x.StudentId,
                 StudentName = x.Student.FullName,//.StudentName,
                 BranchId = x.BranchId,
@@ -35,6 +38,12 @@ public class GetAdmissionByIdQueryHandler : IHttpRequestHandler<GetAdmissionById
                 TeacherId = x.TeacherId,
                 TeacherName = x.Teacher == null ? null : x.Teacher.Name,
                 RollNo = x.RollNo,
+                MonthlyFeeAmount = bills
+                    .Where(b => b.AdmissionId == x.Id)
+                    .OrderBy(b => b.BillYear).ThenBy(b => b.BillMonth)
+                    .SelectMany(b => b.Details.Where(d => !d.IsDeleted && d.FeeHeadId == monthlyFeeHeadId))
+                    .Select(d => (decimal?)d.Amount)
+                    .FirstOrDefault() ?? 0,
                 IsPassed = x.IsPassed,
                 IsCancelled = x.IsCancelled,
                 IsActive = x.IsActive

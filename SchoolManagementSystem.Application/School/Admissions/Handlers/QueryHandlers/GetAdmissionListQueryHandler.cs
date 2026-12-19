@@ -25,6 +25,9 @@ public class GetAdmissionListQueryHandler : IHttpRequestHandler<GetAdmissionList
             var totalRecord = await query.CountAsync(cancellationToken);
             // Default order: newest admissions first (a clicked column overrides it)
             query = query.OrderByDescending(x => x.AdmissionDate).ThenBy(x => x.Id);
+            // Monthly fee is not stored on Admission; it lives on the monthly bills created at admission time
+            var monthlyFeeHeadId = new Guid("28A6E032-647D-40DC-B31D-0754FDE086E8");
+            var bills = _unitOfWork.BillMasterRepository.GetAllNoneDeleted(true);
             var items = await query.Select(x => new AdmissionResponse
             {
                 Id = x.Id,
@@ -48,6 +51,12 @@ public class GetAdmissionListQueryHandler : IHttpRequestHandler<GetAdmissionList
                 TeacherId = x.TeacherId,
                 TeacherName = x.Teacher == null ? null : x.Teacher.Name,
                 RollNo = x.RollNo,
+                MonthlyFeeAmount = bills
+                    .Where(b => b.AdmissionId == x.Id)
+                    .OrderBy(b => b.BillYear).ThenBy(b => b.BillMonth)
+                    .SelectMany(b => b.Details.Where(d => !d.IsDeleted && d.FeeHeadId == monthlyFeeHeadId))
+                    .Select(d => (decimal?)d.Amount)
+                    .FirstOrDefault() ?? 0,
                 IsPassed = x.IsPassed,
                 IsCancelled = x.IsCancelled,
                 IsActive = x.IsActive

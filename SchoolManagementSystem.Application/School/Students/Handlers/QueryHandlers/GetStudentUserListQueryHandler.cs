@@ -44,6 +44,14 @@ public class GetStudentUserListQueryHandler : IHttpRequestHandler<GetStudentUser
                                          x.StdCID.ToLower().Contains(search));
             }
 
+            // Status filter (Active / Inactive) from the table's filter dropdown
+            var statusFilter = request.PagedRequest.Filters?
+                .FirstOrDefault(f => f.Field != null && f.Field.Equals("IsActive", StringComparison.OrdinalIgnoreCase));
+            if (statusFilter?.Value != null && bool.TryParse(statusFilter.Value.ToString(), out var isActive))
+            {
+                query = query.Where(x => x.IsActive == isActive);
+            }
+
             var totalCount = await query.CountAsync(cancellationToken);
 
             //var items = await query

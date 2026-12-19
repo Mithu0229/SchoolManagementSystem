@@ -58,6 +58,17 @@ export class StudentListComponent implements OnInit {
     exportButton: true,
     showExportButton: true,
     pdfButton: true,
+    customFilters: [
+      {
+        field: 'IsActive',
+        label: 'Status',
+        options: [
+          { label: 'Active', value: true },
+          { label: 'Inactive', value: false },
+        ],
+        placeholder: 'All',
+      },
+    ],
   };
 
   columns: TableColumn[] = [

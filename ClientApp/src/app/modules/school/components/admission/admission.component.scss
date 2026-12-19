@@ -1,1 +1,13 @@
 /* Admission Component Styles */
+
+/* Hide the up/down spinner arrows on the Monthly Fee Amount input */
+#monthlyFeeAmount::-webkit-outer-spin-button,
+#monthlyFeeAmount::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+#monthlyFeeAmount {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
