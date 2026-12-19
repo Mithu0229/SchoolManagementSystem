@@ -22,6 +22,7 @@ import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 import { MessageService } from 'primeng/api';
 import { MoneyReceiptDialogComponent } from '../money-receipt-dialog/money-receipt-dialog.component';
+import { SimpleMoneyReceiptDialogComponent } from '../simple-money-receipt-dialog/simple-money-receipt-dialog.component';
 
 @Component({
   selector: 'app-student-bill-history',
@@ -40,6 +41,7 @@ import { MoneyReceiptDialogComponent } from '../money-receipt-dialog/money-recei
     TagModule,
     TooltipModule,
     MoneyReceiptDialogComponent,
+    SimpleMoneyReceiptDialogComponent,
   ],
   providers: [MessageService],
   templateUrl: './student-bill-history.component.html',
@@ -94,6 +96,7 @@ export class StudentBillHistoryComponent implements OnInit {
 
   // Receipt Dialog
   reportDialog = false;
+  simpleReceiptDialog = false;
   currentReceipt: MoneyReceiptResponse | null = null;
 
   private fb = inject(FormBuilder);
@@ -215,6 +218,12 @@ export class StudentBillHistoryComponent implements OnInit {
             callback: (row: StudentBillHistoryResponse) => this.viewReceipt(row),
             visible: (row: StudentBillHistoryResponse) => row.totalPaidAmount > 0,
           },
+          {
+            label: 'Money Receipt',
+            icon: 'pi pi-receipt',
+            callback: (row: StudentBillHistoryResponse) => this.viewReceipt(row, true),
+            visible: (row: StudentBillHistoryResponse) => row.totalPaidAmount > 0,
+          },
         ],
       },
     ];
@@ -320,7 +329,8 @@ export class StudentBillHistoryComponent implements OnInit {
     this.loadSummary();
   }
 
-  viewReceipt(bill: StudentBillHistoryResponse) {
+  /** simple = true opens the new Money Receipt format; otherwise the detailed receipt. */
+  viewReceipt(bill: StudentBillHistoryResponse, simple = false) {
     const receiptObs = bill.voucherNo
       ? this.billMasterService.getVoucherMoneyReceipt(bill.voucherNo, bill.stdCID)
       : this.billMasterService.getMoneyReceipt(bill.id);
@@ -329,7 +339,8 @@ export class StudentBillHistoryComponent implements OnInit {
       next: (res) => {
         if (res.isSuccess && res.data) {
           this.currentReceipt = res.data;
-          this.reportDialog = true;
+          if (simple) this.simpleReceiptDialog = true;
+          else this.reportDialog = true;
         } else {
           this.messageService.add({
             severity: 'warn',

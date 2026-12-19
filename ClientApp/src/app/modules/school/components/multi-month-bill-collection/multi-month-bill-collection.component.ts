@@ -24,7 +24,7 @@ import {
 import { FeeHeadService } from '../../services/fee-head.service';
 import { BankService } from '../../services/bank.service';
 import { EMPTY_GUID } from '../../../../core/constents';
-import { MoneyReceiptDialogComponent } from '../money-receipt-dialog/money-receipt-dialog.component';
+import { SimpleMoneyReceiptDialogComponent } from '../simple-money-receipt-dialog/simple-money-receipt-dialog.component';
 
 @Component({
   selector: 'app-multi-month-bill-collection',
@@ -38,7 +38,7 @@ import { MoneyReceiptDialogComponent } from '../money-receipt-dialog/money-recei
     InputNumberModule,
     DropdownModule,
     ToastModule,
-    MoneyReceiptDialogComponent,
+    SimpleMoneyReceiptDialogComponent,
   ],
   providers: [MessageService],
   templateUrl: './multi-month-bill-collection.component.html',
@@ -100,6 +100,7 @@ export class MultiMonthBillCollectionComponent implements OnInit {
 
     this.collectionForm.get('transactionType')?.valueChanges.subscribe(() => {
       this.collectionForm.get('bankName')?.setValue('');
+      this.collectionForm.get('transactionNo')?.setValue('');
     });
   }
 

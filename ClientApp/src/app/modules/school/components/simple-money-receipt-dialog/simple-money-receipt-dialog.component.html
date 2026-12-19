@@ -1,0 +1,68 @@
+<!-- Receipt / Money Receipt Modal -->
+<p-dialog [visible]="visible" (visibleChange)="onVisibleChange($event)" [style]="{width: '860px', maxWidth: '96vw'}"
+  header="Money Receipt" [modal]="true" styleClass="p-fluid rounded-xl shadow-2xl">
+  <ng-template pTemplate="content">
+    <div id="simple-mr-print-section" class="p-3 sm:p-6" *ngIf="receipt">
+      <div class="mr-receipt receipt-part">
+
+        <!-- School Pad Header -->
+        <div class="mr-header">
+          <img src="assets/Edugates_Pad_Header.jpg" alt="Edugates Header" class="mr-header-img" />
+          <a class="mr-website" href="https://edugates.school" target="_blank" rel="noopener">https://edugates.school</a>
+        </div>
+
+        <div class="mr-title-row">
+          <span class="mr-title">MONEY RECEIPT</span>
+        </div>
+
+        <div class="mr-no-date">
+          <div>MR. No. <span class="mr-fill">{{ receipt.invID || receipt.voucherNo }}</span></div>
+          <div>Date: <span class="mr-fill">{{ receiptDate }}</span></div>
+        </div>
+
+        <p class="mr-line">
+          Received with thanks from <span class="mr-fill font-semibold">{{ receipt.studentName }}</span>
+          <span class="mr-sub" *ngIf="receipt.studentID && receipt.studentID !== 'N/A'">
+            (ID: {{ receipt.studentID }}<ng-container *ngIf="receipt.className && receipt.className !== 'N/A'">,
+              Class: {{ receipt.className }}</ng-container>)
+          </span>
+        </p>
+
+        <div class="mr-amount-row">
+          <span class="mr-amount">Taka {{ formatTaka(paidAmount) }}</span>
+        </div>
+
+        <p class="mr-line">In words: {{ amountInWords }}</p>
+
+        <p class="mr-line">
+          <span [class.mr-active]="isCashOnly">In cash</span> /
+          <span [class.mr-active]="!isCashOnly">Vide Cheque / PO / DD / Online Transfer</span>
+          No. <span class="mr-fill">{{ transferNo || '--------' }}</span>
+          Drawn on – <span class="mr-fill">{{ drawnOn || '--------' }}</span>
+        </p>
+
+        <p class="mr-line">
+          Dated {{ receiptDate }} as
+          <ng-container *ngIf="feeHeadSummary.length > 0; else noHeads">
+            <ng-container *ngFor="let head of feeHeadSummary; let i = index; let last = last">
+              <ng-container *ngIf="i > 0">{{ last ? ' and ' : ', ' }}</ng-container>
+              {{ head.name }} – {{ formatTaka(head.amount) }}
+            </ng-container>
+          </ng-container>
+          <ng-template #noHeads>{{ receipt.monthName ? 'fees for ' + receipt.monthName : 'fees' }}</ng-template>
+          <span *ngIf="receipt.monthName && feeHeadSummary.length > 0"> ({{ receipt.monthName }})</span>
+        </p>
+
+        <p class="mr-line mr-footnote">This is system generated, Signature need not required</p>
+      </div>
+    </div>
+  </ng-template>
+  <ng-template pTemplate="footer">
+    <div class="flex gap-2 justify-end border-t border-gray-100 pt-4">
+      <p-button label="Close" icon="pi pi-times" styleClass="p-button-text p-button-secondary"
+        (click)="hideDialog()"></p-button>
+      <p-button label="Print / Download Receipt" icon="pi pi-print" styleClass="p-button-primary"
+        (click)="printReceipt()"></p-button>
+    </div>
+  </ng-template>
+</p-dialog>

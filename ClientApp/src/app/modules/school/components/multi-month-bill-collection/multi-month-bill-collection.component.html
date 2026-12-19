@@ -104,6 +104,12 @@
           <input pInputText id="bankName" formControlName="bankName" />
         </div>
 
+        <div class="col-12 md:col-6 lg:col-4 flex flex-column gap-2 mb-3"
+          *ngIf="collectionForm.get('transactionType')?.value === 2 || collectionForm.get('transactionType')?.value === 3">
+          <label for="transactionNo">Cheque / Transfer No.</label>
+          <input pInputText id="transactionNo" formControlName="transactionNo" placeholder="e.g. 054658" />
+        </div>
+
         <div class="col-12 md:col-6 lg:col-4 flex flex-column gap-2 mb-3">
           <label for="particulars">Particulars</label>
           <input pInputText id="particulars" formControlName="particulars" />
@@ -118,7 +124,7 @@
   </div>
 </div>
 
-<app-money-receipt-dialog [(visible)]="reportDialog" [receipt]="currentReceipt"></app-money-receipt-dialog>
+<app-simple-money-receipt-dialog [(visible)]="reportDialog" [receipt]="currentReceipt"></app-simple-money-receipt-dialog>
 
 <p-toast></p-toast>
 

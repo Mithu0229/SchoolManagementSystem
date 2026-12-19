@@ -157,6 +157,7 @@
                     <ng-container *ngFor="let action of col.actions">
                         <button *ngIf="!action.visible || action.visible(rowData)" pButton [icon]="action.icon || ''"
                             class="p-button-rounded p-button-text" [ngClass]="action.styleClass"
+                            [attr.title]="action.label || null"
                             [disabled]="action.disabled && action.disabled(rowData)"
                             (click)="action.callback(rowData)"></button>
                     </ng-container>

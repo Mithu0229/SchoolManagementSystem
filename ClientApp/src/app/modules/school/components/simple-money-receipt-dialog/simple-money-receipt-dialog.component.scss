@@ -1,0 +1,108 @@
+/* ==============================================================
+   Money Receipt Styling (Screen & Print)
+   ============================================================== */
+#simple-mr-print-section {
+  background: #ffffff;
+  color: #111827;
+  font-family: Calibri, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.5;
+}
+
+.mr-receipt {
+  max-width: 760px;
+  margin: 0 auto;
+  page-break-inside: avoid;
+}
+
+.mr-header {
+  text-align: center;
+  padding-bottom: 0.5rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px dashed #374151;
+}
+
+.mr-header-img {
+  width: 100%;
+  height: auto;
+  max-height: 8rem;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
+
+.mr-website {
+  display: inline-block;
+  margin-top: 0.25rem;
+  font-size: 0.9rem;
+  color: #6b21a8;
+  text-decoration: underline;
+}
+
+.mr-title-row {
+  text-align: center;
+  margin: 0.5rem 0 1.25rem;
+}
+
+.mr-title {
+  display: inline-block;
+  border: 1.5px solid #111827;
+  padding: 0.35rem 2.5rem;
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
+}
+
+.mr-no-date {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.mr-fill {
+  display: inline-block;
+  min-width: 7rem;
+  border-bottom: 1px dotted #374151;
+  padding: 0 0.25rem;
+  text-align: center;
+}
+
+.mr-line {
+  text-align: center;
+  font-size: 1rem;
+  margin: 0 0 1rem;
+}
+
+.mr-sub {
+  font-size: 0.85rem;
+  color: #4b5563;
+}
+
+.mr-amount-row {
+  text-align: center;
+  margin: 0 0 1rem;
+}
+
+.mr-amount {
+  display: inline-block;
+  border: 1.5px solid #111827;
+  padding: 0.3rem 1.5rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.mr-active {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.mr-footnote {
+  margin-top: 1.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid #111827;
+}
+
+@media print {
+  .mr-website {
+    color: #111827;
+  }
+}
