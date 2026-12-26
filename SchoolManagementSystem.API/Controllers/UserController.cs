@@ -48,6 +48,11 @@ namespace SchoolManagementSystem.API.Controllers
             return await Mediator.Send(cmd);
         }
 
+        [HttpPost("forgot-password")]
+        [AllowAnonymous]
+        public Task<IResult> ForgotPassword(ForgotPasswordRequest request)
+            => Mediator.Send(new ForgotPasswordCommand() { ForgotPassword = request });
+
         [HttpPost("user-login")]
         [AllowAnonymous]
         public async Task<IResult> UserLogin(LoginUserRequest request)

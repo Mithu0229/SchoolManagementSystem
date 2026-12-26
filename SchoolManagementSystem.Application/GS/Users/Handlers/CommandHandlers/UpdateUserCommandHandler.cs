@@ -1,4 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Net;
+using Microsoft.EntityFrameworkCore;
+using SchoolManagementSystem.Application.Common;
 using SchoolManagementSystem.Application.GS.Users.Commands;
 using SchoolManagementSystem.Application.GS.Users.FluentValidations;
 using SchoolManagementSystem.Application.GS.Users.Models;
@@ -7,10 +9,11 @@ namespace SchoolManagementSystem.Application.GS.Users.Handlers.CommandHandlers;
 public class UpdateUserCommandHandler : IHttpRequestHandler<UpdateUserCommand>
 {
     private IUnitOfWork _unitOfWork;
-    public UpdateUserCommandHandler(IUnitOfWork unitOfWork) 
-    { 
+    private readonly IEmailService _emailService;
+    public UpdateUserCommandHandler(IUnitOfWork unitOfWork, IEmailService emailService)
+    {
         _unitOfWork = unitOfWork;
-        
+        _emailService = emailService;
     }
     public async Task<IResult> Handle(UpdateUserCommand request, CancellationToken cancellationToken)
     {
@@ -66,6 +69,8 @@ public class UpdateUserCommandHandler : IHttpRequestHandler<UpdateUserCommand>
                     await _unitOfWork.CommitAsync();
                     var result = await _unitOfWork.UserRepository.GetSingleNoneDeletedAsync(x => x.Id == request.User.Id);
                     var response = result.Adapt<UserResponse>();
+                    if (request.User.IsSendMail && !await TrySendPasswordMail(request.User))
+                        return Result.Success(response, "User saved, but the email could not be sent.");
                     return Result.Success(response);
                 }
             }
@@ -75,6 +80,27 @@ public class UpdateUserCommandHandler : IHttpRequestHandler<UpdateUserCommand>
         {
             //LogHelpers.Error(ex);
             return Result.Fail<UserResponse>(StatusCodes.Status500InternalServerError, ex.Message);
+        }
+    }
+
+    // The user is already saved here, so a mail problem is reported, not thrown.
+    private async Task<bool> TrySendPasswordMail(UserRequest user)
+    {
+        var body =
+            $"<p>Dear {WebUtility.HtmlEncode(user.FirstName)},</p>" +
+            "<p>Your account password has been set.</p>" +
+            $"<p>User name: <strong>{WebUtility.HtmlEncode(user.Email)}</strong><br/>" +
+            $"Password: <strong>{WebUtility.HtmlEncode(user.Password)}</strong></p>" +
+            "<p>Please sign in and change this password.</p>";
+        try
+        {
+            await _emailService.SendEmailWithAttachmentAsync(user.Email!, "Your account password", body, null!, null!);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Password mail failed: {ex.Message}");
+            return false;
         }
     }
 

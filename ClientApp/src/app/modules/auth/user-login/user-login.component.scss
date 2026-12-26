@@ -130,6 +130,9 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap; // only very narrow phones need a second line
+    gap: 0.5rem;
+    white-space: nowrap;
     margin-top: 0.15rem;
     margin-bottom: 0.25rem;
 
@@ -141,6 +144,7 @@
         .remember-label {
             font-size: 0.85rem;
             color: #64748b;
+            margin: 0;
             cursor: pointer;
             user-select: none;
             font-weight: 500;
@@ -148,6 +152,8 @@
     }
 
     .register-link {
+        display: inline-flex;
+        gap: 0.25rem;
         font-size: 0.85rem;
         color: #64748b;
         text-decoration: none;
@@ -198,4 +204,33 @@
     font-size: 0.78rem;
     color: #94a3b8;
     font-weight: 500;
+}
+
+.forgot-password-link {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-size: 0.85rem;
+  color: #046492;
+  cursor: pointer;
+}
+
+.forgot-password-link:hover {
+  text-decoration: underline;
+}
+
+.forgot-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-bottom: 1.25rem;
+}
+
+.forgot-body button {
+  justify-content: center;
+}
+
+.forgot-error {
+  color: #dc2626;
 }

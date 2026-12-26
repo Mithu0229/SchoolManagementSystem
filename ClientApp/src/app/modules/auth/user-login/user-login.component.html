@@ -50,6 +50,9 @@
                         <p-checkbox [binary]="true" formControlName="rememberMe" inputId="rememberMe"></p-checkbox>
                         <label for="rememberMe" class="remember-label">Remember me</label>
                     </div>
+                    <!-- <button type="button" class="forgot-password-link" (click)="openForgotPassword()">
+                        Forgot password?
+                    </button> -->
                     <a [routerLink]="['/register-student']" class="register-link">
                         <span>New student?</span> <span class="register-highlight">Register</span>
                     </a>
@@ -71,3 +74,29 @@
 </div>
 
 <!-- <app-verify-code *ngIf="showTwoFactor()" [email]="loginForm.get('email')?.value ?? ''" (verified)="handleTwoFactorVerified()" (resendOtpEvent)="resendOtp()"></app-verify-code> -->
+
+<p-dialog header="Forgot Password" [(visible)]="showForgotPassword" [modal]="true" [draggable]="false"
+    [resizable]="false" [style]="{ width: '420px', maxWidth: '95vw' }">
+    <div class="forgot-body" *ngIf="forgotMessage(); else forgotForm">
+        <p>{{ forgotMessage() }}</p>
+        <button pButton type="button" class="primary-button" (click)="showForgotPassword = false">Back to sign
+            in</button>
+    </div>
+
+    <ng-template #forgotForm>
+        <form class="forgot-body" [formGroup]="forgotPasswordForm" (ngSubmit)="sendNewPassword()">
+            <p>Enter your email address and we will send you a new password. Students can use the student, father or
+                mother email given at admission.</p>
+            <label for="forgot-email">Email</label>
+            <input id="forgot-email" type="email" pInputText formControlName="email" autocomplete="email"
+                placeholder="Enter your email" class="w-full" />
+            <small class="forgot-error" *ngIf="forgotEmail.touched && forgotEmail.invalid">Enter a valid email
+                address.</small>
+            <small class="forgot-error" *ngIf="forgotError()">{{ forgotError() }}</small>
+            <button pButton type="submit" class="primary-button" [disabled]="isSendingPassword()">
+                <i class="pi mr-2" [ngClass]="isSendingPassword() ? 'pi-spinner pi-spin' : 'pi-send'"></i>
+                <span>{{ isSendingPassword() ? 'Sending...' : 'Send' }}</span>
+            </button>
+        </form>
+    </ng-template>
+</p-dialog>

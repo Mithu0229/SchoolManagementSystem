@@ -10,6 +10,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { CommonModule } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
 import { CheckboxModule } from 'primeng/checkbox';
+import { DialogModule } from 'primeng/dialog';
 import { MessageModule } from 'primeng/message';
 import { animate, style, transition, trigger } from '@angular/animations';
 import { UserService } from '../../../core/services/user.service';
@@ -27,6 +28,7 @@ import { AuthService } from '../../../core/services/auth.service';
     InputTextModule,
     CommonModule,
     MessageModule,
+    DialogModule,
   ],
   standalone: true,
   templateUrl: './user-login.component.html',
@@ -55,6 +57,16 @@ export class UserLoginComponent {
     password: new FormControl('', [Validators.required]),
     rememberMe: new FormControl(false),
   });
+
+  showForgotPassword = false;
+  isSendingPassword = signal(false);
+  forgotMessage = signal('');
+  forgotError = signal('');
+  forgotEmail = new FormControl('', {
+    nonNullable: true,
+    validators: [Validators.required, Validators.email],
+  });
+  forgotPasswordForm = new FormGroup({ email: this.forgotEmail });
 
   constructor(
     private readonly userService: UserService,
@@ -110,6 +122,40 @@ export class UserLoginComponent {
         },
       });
     }
+  }
+
+  openForgotPassword() {
+    const typed = this.loginForm.value.email ?? '';
+    this.forgotEmail.reset(typed.includes('@') ? typed : '');
+    this.forgotMessage.set('');
+    this.forgotError.set('');
+    this.showForgotPassword = true;
+  }
+
+  sendNewPassword() {
+    this.forgotEmail.markAsTouched();
+    if (this.forgotEmail.invalid || this.isSendingPassword()) return;
+
+    this.isSendingPassword.set(true);
+    this.forgotError.set('');
+    const failed = 'The new password could not be sent. Please try again.';
+    this.authService.forgotPassword(this.forgotEmail.value.trim()).subscribe({
+      next: (res) => {
+        this.isSendingPassword.set(false);
+        if (res.isSuccess) {
+          this.forgotMessage.set(
+            res.data ??
+              'If an account uses this email, a new password has been sent to it.',
+          );
+        } else {
+          this.forgotError.set(res.errors?.[0] ?? failed);
+        }
+      },
+      error: (err) => {
+        this.isSendingPassword.set(false);
+        this.forgotError.set(err?.error?.errors?.[0] ?? failed);
+      },
+    });
   }
 
   // resendOtp() {

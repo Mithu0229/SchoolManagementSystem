@@ -15,5 +15,15 @@ public class UpdateUserCommandValidator : AbstractValidator<UpdateUserCommand>
              .NotNull()
             .NotEmpty()
             .WithMessage("User name is required.");
+
+        RuleFor(x => x.User.Password)
+            .MinimumLength(6)
+            .When(x => !string.IsNullOrWhiteSpace(x.User.Password))
+            .WithMessage("Password must be at least 6 characters.");
+
+        RuleFor(x => x.User.Password)
+            .NotEmpty()
+            .When(x => x.User.IsSendMail)
+            .WithMessage("Enter a password to send by email.");
     }
 }

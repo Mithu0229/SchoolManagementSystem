@@ -129,6 +129,13 @@ export class AuthService {
     this.isAuthenticatedSubject.next(false);
   }
 
+  /** Emails a new password to the account that uses this address. */
+  forgotPassword(email: string) {
+    return this.http.post<ApiResponse<string>>('/User/forgot-password', {
+      email,
+    });
+  }
+
   sendOtp(email: string) {
     return this.http.post<ApiResponse<null>>('/Account/forgot-password', {
       email,

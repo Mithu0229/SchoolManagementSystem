@@ -10,6 +10,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
 import { SelectModule } from 'primeng/select';
 import { ButtonModule } from 'primeng/button';
+import { CheckboxModule } from 'primeng/checkbox';
 import { Router } from '@angular/router';
 import { FormBase } from '../../../../core/enums/form-base';
 import { IUser, UserService } from '../../../../core/services/user.service';
@@ -30,6 +31,7 @@ import { MultiSelectModule } from 'primeng/multiselect';
     TextareaModule,
     SelectModule,
     ButtonModule,
+    CheckboxModule,
     TextareaComponent,
     FormErrorComponent,
     MultiSelectModule,
@@ -53,7 +55,8 @@ export class EditUserComponent extends FormBase implements OnInit, OnDestroy {
       Validators.required,
       Validators.maxLength(50),
     ]),
-    password: new FormControl(null),
+    password: new FormControl<string | null>(null, [Validators.minLength(6)]),
+    isSendMail: new FormControl(false),
     userType: new FormControl(null, [
       Validators.required,
       Validators.maxLength(50),
@@ -94,6 +97,18 @@ export class EditUserComponent extends FormBase implements OnInit, OnDestroy {
   }
   ngOnInit(): void {
     this.loadRoles();
+    // Sending a mail needs a password to put in it.
+    this.form.controls.isSendMail.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((send) => {
+        const password = this.form.controls.password;
+        password.setValidators(
+          send
+            ? [Validators.required, Validators.minLength(6)]
+            : [Validators.minLength(6)],
+        );
+        password.updateValueAndValidity();
+      });
     this.fetchUserDetails(this.currentState?.id);
   }
 
@@ -154,7 +169,10 @@ export class EditUserComponent extends FormBase implements OnInit, OnDestroy {
         firstName: this.form.value.firstName ?? '',
         lastName: this.form.value.lastName ?? '',
         email: this.form.value.email ?? '',
-        password: this.currentState?.password ?? '',
+        // Blank keeps the current password. Never send back the stored hash:
+        // the server would hash it again and lock the user out.
+        password: this.form.value.password ?? '',
+        isSendMail: this.form.value.isSendMail ?? false,
         phoneNumber: this.form.value.phoneNumber ?? '',
         address: this.form.value.address ?? '',
         userType: this.form.value.userType ?? '',
@@ -169,7 +187,13 @@ export class EditUserComponent extends FormBase implements OnInit, OnDestroy {
       this.userService.editUser(payload).subscribe({
         next: (res) => {
           if (res.isSuccess) {
-            this.toastService.success('User has been updated successfully.');
+            // The server only sends a message here when the mail failed.
+            if (res.notificationMessage) {
+              this.toastService.warn(res.notificationMessage);
+            } else {
+              this.toastService.success('User has been updated successfully.');
+            }
+            this.form.patchValue({ password: null, isSendMail: false });
           } else {
             let errorMessage = 'Failed to update User. Please try again later.';
             if (res.notificationMessage && res.notificationMessage !== '') {
@@ -180,9 +204,10 @@ export class EditUserComponent extends FormBase implements OnInit, OnDestroy {
             this.toastService.error(errorMessage);
           }
         },
-        error: () => {
+        error: (err) => {
           this.toastService.error(
-            'Failed to update User. Please try again later.',
+            err?.error?.errors?.[0] ??
+              'Failed to update User. Please try again later.',
           );
         },
       });

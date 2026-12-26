@@ -42,13 +42,33 @@
                 </div>
 
                 <!-- Password -->
-                <div *ngIf="showPassword">
-                    <label class="form-label" for="password">Password<span class="required-asterisk">*</span></label>
-                    <input type="password" formControlName="password" pInputText placeholder="Enter Password"
-                        class="w-full" [ngClass]="{ 'p-invalid': isInvalid('password') }" />
+                <div>
+                    <label class="form-label" for="password">New Password<span class="required-asterisk"
+                            *ngIf="form.value.isSendMail">*</span></label>
+                    <div class="relative">
+                        <input id="password" [type]="showPassword ? 'text' : 'password'" formControlName="password"
+                            pInputText placeholder="Leave blank to keep current" autocomplete="new-password"
+                            class="w-full !pr-10" [ngClass]="{ 'p-invalid': isInvalid('password') }" />
+                        <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500"
+                            (click)="showPassword = !showPassword"
+                            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+                            <i class="pi" [ngClass]="showPassword ? 'pi-eye-slash' : 'pi-eye'"></i>
+                        </button>
+                    </div>
                     <app-form-error [control]="getControl('password')"
                         [isInvalid]="isInvalid('password')"></app-form-error>
                 </div>
+
+                <!-- Send mail -->
+                <div class="flex flex-col justify-center gap-1">
+                    <label class="flex items-center gap-2 cursor-pointer" for="isSendMail">
+                        <p-checkbox inputId="isSendMail" formControlName="isSendMail" [binary]="true"></p-checkbox>
+                        <span>Send password by email</span>
+                    </label>
+                    <small class="text-gray-500" *ngIf="form.value.isSendMail">Will be sent to
+                        {{ form.value.email }}</small>
+                </div>
+
                 <!-- User type -->
                 <div>
                     <label for="userType" class="form-label"> User Type<span class="required-asterisk">*</span> </label>

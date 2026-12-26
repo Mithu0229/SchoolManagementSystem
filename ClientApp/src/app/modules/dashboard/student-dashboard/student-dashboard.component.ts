@@ -3,6 +3,7 @@ import { Component, Type, OnInit, inject } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { AcademicCalendarTabComponent } from './tabs/academic-calendar-tab/academic-calendar-tab.component';
 import { AdmitCardTabComponent } from './tabs/admit-card-tab/admit-card-tab.component';
+import { ChangePasswordTabComponent } from './tabs/change-password-tab/change-password-tab.component';
 import { AttendanceSummaryTabComponent } from './tabs/attendance-summary-tab/attendance-summary-tab.component';
 import { ClassRoutineTabComponent } from './tabs/class-routine-tab/class-routine-tab.component';
 import { DashboardTabComponent } from './tabs/dashboard-tab/dashboard-tab.component';
@@ -21,7 +22,8 @@ type TabKey =
   | 'attendanceSummary'
   | 'admitCard'
   | 'disciplinary'
-  | 'smsHistory';
+  | 'smsHistory'
+  | 'changePassword';
 
 interface StudentTab {
   key: TabKey;
@@ -54,6 +56,7 @@ export class StudentDashboardComponent implements OnInit {
     { key: 'admitCard', label: 'Admit Card' },
     { key: 'disciplinary', label: 'Disciplinary' },
     { key: 'smsHistory', label: 'SMS History' },
+    { key: 'changePassword', label: 'Change Password' },
   ];
 
   activeTab: TabKey = 'dashboard';
@@ -68,6 +71,7 @@ export class StudentDashboardComponent implements OnInit {
     admitCard: AdmitCardTabComponent,
     disciplinary: DisciplinaryTabComponent,
     smsHistory: SmsHistoryTabComponent,
+    changePassword: ChangePasswordTabComponent,
   };
 
   setActiveTab(tab: TabKey): void {
