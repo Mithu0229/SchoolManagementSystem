@@ -1,0 +1,235 @@
+<div class="landing">
+  <header class="header">
+    <div class="wrap header-row">
+      <button type="button" class="brand" (click)="scrollTo('home')" aria-label="Edugates home">
+        <img src="assets/Edugates_Logo1.png" alt="Edugates" />
+      </button>
+
+      <nav class="menu" [class.open]="menuOpen()" aria-label="Main">
+        @for (item of menu; track item.id) {
+          <button type="button" (click)="scrollTo(item.id)">{{ item.label }}</button>
+        }
+      </nav>
+
+      <div class="header-actions">
+        @if (isSignedIn()) {
+          <a class="btn btn-primary" routerLink="/">Dashboard</a>
+        } @else {
+          <a class="btn btn-outline" routerLink="/login">Sign in</a>
+          <button type="button" class="btn btn-accent demo-cta" (click)="choosePlan('Demo')">Get demo</button>
+        }
+        <button type="button" class="menu-toggle" (click)="menuOpen.set(!menuOpen())"
+          [attr.aria-expanded]="menuOpen()" aria-label="Toggle menu">
+          <i class="pi" [class.pi-bars]="!menuOpen()" [class.pi-times]="menuOpen()"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow">School Management System</span>
+          <h1>Run your whole institute from <em>one place</em></h1>
+          <p class="lead">
+            Admission, students, fees, exams, attendance and accounts, connected so your
+            office enters information once and uses it everywhere.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-accent btn-lg" (click)="choosePlan('Demo')">
+              Request a demo
+            </button>
+            <button type="button" class="btn btn-ghost btn-lg" (click)="scrollTo('pricing')">
+              See plans
+            </button>
+          </div>
+          <a class="apply-link" routerLink="/register-student">
+            Applying as a student? Register here <i class="pi pi-arrow-right"></i>
+          </a>
+        </div>
+
+        <div class="preview">
+          <div class="preview-bar">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <small>Product preview · sample data</small>
+          </div>
+          <div class="preview-tabs" role="tablist">
+            @for (tab of preview; track tab.id) {
+              <button type="button" role="tab" [class.active]="activeTab() === tab.id"
+                [attr.aria-selected]="activeTab() === tab.id" (click)="activeTab.set(tab.id)">
+                <i class="pi {{ tab.icon }}"></i> {{ tab.label }}
+              </button>
+            }
+          </div>
+          <div class="preview-body">
+            <div class="stats">
+              @for (stat of activePreview().stats; track stat.label) {
+                <div class="stat">
+                  <strong>{{ stat.value }}</strong>
+                  <span>{{ stat.label }}</span>
+                </div>
+              }
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  @for (column of activePreview().columns; track column) {
+                    <th>{{ column }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of activePreview().rows; track row[0]) {
+                  <tr>
+                    <td>{{ row[0] }}</td>
+                    <td>{{ row[1] }}</td>
+                    <td>
+                      <span class="tag" [class.warn]="row[2] === 'Due' || row[2] === 'Pending'">
+                        {{ row[2] }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="wrap">
+        <h2>Everything the office does every day</h2>
+        <p class="sub">Each module shares the same student, fee and account records.</p>
+        <div class="modules">
+          @for (module of modules; track module.title) {
+            <article class="card">
+              <span class="icon"><i class="pi {{ module.icon }}"></i></span>
+              <h3>{{ module.title }}</h3>
+              <p>{{ module.text }}</p>
+            </article>
+          }
+        </div>
+      </div>
+    </section>
+
+    <section id="how" class="section tinted">
+      <div class="wrap">
+        <h2>How it works</h2>
+        <p class="sub">From first setup to month-end reports in four steps.</p>
+        <ol class="steps">
+          @for (step of steps; track step.title) {
+            <li class="card">
+              <span class="step-no">{{ $index + 1 }}</span>
+              <h3>{{ step.title }}</h3>
+              <p>{{ step.text }}</p>
+            </li>
+          }
+        </ol>
+      </div>
+    </section>
+
+    <section id="pricing" class="section">
+      <div class="wrap">
+        <h2>Subscription plans</h2>
+        <p class="sub">Start with a demo, then pick the plan that fits your institute.</p>
+        <div class="plans">
+          @for (plan of plans; track plan.id) {
+            <article class="plan" [class.popular]="plan.popular">
+              @if (plan.popular) {
+                <span class="ribbon">Most popular</span>
+              }
+              <h3>{{ plan.name }}</h3>
+              <p class="tagline">{{ plan.tagline }}</p>
+              <div class="price">
+                @if (plan.price === null) {
+                  <strong>Contact us</strong>
+                  <span>for pricing</span>
+                } @else if (plan.price === 0) {
+                  <strong>Free</strong>
+                  <span>{{ plan.priceNote }}</span>
+                } @else {
+                  <strong>৳ {{ plan.price | number }}</strong>
+                  <span>{{ plan.priceNote }}</span>
+                }
+              </div>
+              <ul>
+                @for (feature of plan.features; track feature) {
+                  <li><i class="pi pi-check"></i> {{ feature }}</li>
+                }
+              </ul>
+              <button type="button" class="btn btn-block" [class.btn-accent]="plan.popular"
+                [class.btn-outline]="!plan.popular" (click)="choosePlan(plan.name)">
+                {{ plan.cta }}
+              </button>
+            </article>
+          }
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section tinted">
+      <div class="wrap narrow">
+        <h2>Frequently asked questions</h2>
+        @for (faq of faqs; track faq.q) {
+          <details class="faq">
+            <summary>{{ faq.q }}</summary>
+            <p>{{ faq.a }}</p>
+          </details>
+        }
+      </div>
+    </section>
+
+    <section id="contact" class="section">
+      <div class="wrap">
+        <div class="contact">
+          <h2>Talk to us</h2>
+          @if (selectedPlan()) {
+            <p class="chosen">You picked the <strong>{{ selectedPlan() }}</strong> plan. Mention it when you contact us.</p>
+          } @else {
+            <p>Ask for a demo or a quote for your institute.</p>
+          }
+          <div class="hero-actions">
+            <a class="btn btn-accent btn-lg" [href]="telLink">
+              <i class="pi pi-phone"></i> {{ contact.phone }}
+            </a>
+            @if (contact.email) {
+              <a class="btn btn-ghost btn-lg" [href]="mailLink()">
+                <i class="pi pi-envelope"></i> Email us
+              </a>
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-grid">
+      <div>
+        <strong class="footer-brand">Edugates</strong>
+        <p>School management system for schools, colleges and institutes.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        @for (item of menu; track item.id) {
+          <button type="button" (click)="scrollTo(item.id)">{{ item.label }}</button>
+        }
+      </div>
+      <div>
+        <h4>Portal</h4>
+        <a routerLink="/login">Sign in</a>
+        <a routerLink="/register-student">Student registration</a>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <a [href]="telLink">{{ contact.phone }}</a>
+        @if (contact.email) {
+          <a [href]="mailLink()">{{ contact.email }}</a>
+        }
+      </div>
+    </div>
+    <div class="wrap copyright">© {{ year }} Edugates. All rights reserved.</div>
+  </footer>
+</div>

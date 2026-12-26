@@ -3,9 +3,28 @@ import { UserLoginComponent } from './modules/auth/user-login/user-login.compone
 import { UserRegisterComponent } from './modules/auth/user-register/user-register.component';
 import { Notfound } from './shared/components/notfound/notfound';
 import { StudentApplicationComponent } from './modules/student-application/create-student-application/student-application.component';
+import { guestGuard } from './core/guards/guest.guard';
 
 export const routes: Routes = [
   //{ path: 'login', component: UserLoginComponent },
+  // Public marketing page: visitors see it at "/", signed-in users fall
+  // through to the dashboard below and can still open it at "/home".
+  {
+    path: '',
+    pathMatch: 'full',
+    canMatch: [guestGuard],
+    loadComponent: () =>
+      import('./modules/landing/landing.component').then(
+        (m) => m.LandingComponent,
+      ),
+  },
+  {
+    path: 'home',
+    loadComponent: () =>
+      import('./modules/landing/landing.component').then(
+        (m) => m.LandingComponent,
+      ),
+  },
   {
     path: '',
     loadChildren: () =>
