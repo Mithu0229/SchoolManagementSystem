@@ -3645,6 +3645,9 @@ namespace SchoolManagementSystem.Infrastructure.Migrations
                     b.Property<string>("StudentPhone")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("StudentTemp")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<Guid?>("TenantId")
                         .HasColumnType("uniqueidentifier")
                         .HasColumnOrder(107);

@@ -39,6 +39,7 @@ public class UpdateStudentUserCommandHandler : IHttpRequestHandler<UpdateStudent
                 if(student != null)
                 {
                     student.IsActive = request.Request.IsActive;
+                    student.StudentTemp = request.Request.Password;
                     await _unitOfWork.StudentInfoRepository.UpdateAsync(student);
                 }
 

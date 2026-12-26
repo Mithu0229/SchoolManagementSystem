@@ -21,6 +21,7 @@ public class StudentInfo : TenantEntity
     public  string PresentAddress { get; set; }
     public  string PermanentAddress { get; set; }
     public string? StudentPhone { get; set; }
+    public string? StudentTemp { get; set; }
     public string? StudentEmail { get; set; }
     public string? ImagePath { get; set; }
     //public Guid? GuardianInfoId { get; set; }

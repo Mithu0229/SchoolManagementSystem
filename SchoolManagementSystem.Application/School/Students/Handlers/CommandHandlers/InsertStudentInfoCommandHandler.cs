@@ -133,8 +133,8 @@ public class InsertStudentInfoCommandHandler : IHttpRequestHandler<InsertStudent
                 {
                     await _emailService.SendEmailWithAttachmentAsync(
                         targetEmail,
-                        "Admission Application - Edugates Integrated School",
-                        "<h1>Welcome to Edugates Integrated School!</h1><p>Please find your admission application attached.</p>",
+                        StudentAdmissionEmailBuilder.Subject,
+                        StudentAdmissionEmailBuilder.BuildBody(studentInfo.FullName, studentInfo.StdCID, studentInfo.GuardianInfo.FatherName),
                         pdfBytes,
                         "AdmissionApplication.pdf"
                     );
